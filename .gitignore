@@ -1,0 +1,7 @@
+.godot/
+build/
+*.import
+.DS_Store
+assets/video/_placeholder/
+assets/raw/
+*.tmp

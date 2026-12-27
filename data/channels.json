@@ -1,0 +1,476 @@
+{
+  "brand": "PARALLEL TV",
+  "subtitle": "AI FICTION · OBSERVATION CHANNELS",
+  "disclaimer": "본 앱의 모든 채널과 영상은 실제 생방송이나 실제 촬영이 아닌, AI로 제작된 100% 허구의 가상 관찰 드라마입니다. 모든 출연진과 공간은 가상의 설정입니다.",
+  "products": [
+    {
+      "id": "free",
+      "store_id": "",
+      "type": "free",
+      "name": "무료 공개 채널",
+      "price_label": "무료",
+      "desc": "CH.01 TOKYO HOUSE 실시간 편성 무료 시청"
+    },
+    {
+      "id": "sub_single_ch02",
+      "store_id": "app.comino.fancam.sub.ch02.monthly",
+      "type": "subscription",
+      "channel_id": "ch02",
+      "name": "개별 채널 구독",
+      "price_label": "월 ¥1,480",
+      "desc": "선택한 유료 채널 1개 실시간 시청 및 당일 리플레이"
+    },
+    {
+      "id": "sub_all",
+      "store_id": "app.comino.fancam.sub.all.monthly",
+      "type": "subscription",
+      "name": "전체 채널 구독",
+      "price_label": "월 ¥4,980",
+      "desc": "CH.01~CH.05 전체 채널 실시간 및 멀티 앵글 무제한"
+    },
+    {
+      "id": "archive_s1",
+      "store_id": "app.comino.fancam.archive.s1",
+      "type": "non_consumable",
+      "name": "특별 시즌 및 아카이브",
+      "price_label": "¥2,980",
+      "desc": "지나간 주요 에피소드 및 시즌 1 전체 아카이브 영구 소장"
+    },
+    {
+      "id": "sub_premium",
+      "store_id": "app.comino.fancam.sub.premium.monthly",
+      "type": "subscription",
+      "name": "프리미엄 전체 이용권",
+      "price_label": "월 ¥9,800",
+      "desc": "전체 채널 + 모든 시즌 아카이브 + 미공개 디렉터스 컷 캠"
+    }
+  ],
+  "channels": [
+    {
+      "id": "ch01",
+      "number": "CH.01",
+      "name": "TOKYO HOUSE",
+      "tagline": "6명의 가상 주민이 살아가는 도쿄 셰어하우스",
+      "access": "free",
+      "product_id": "",
+      "theme_color": "#5fd8e6",
+      "cameras": [
+        {
+          "id": "cam_a",
+          "label": "CAM-A",
+          "name": "1F LIVING",
+          "ambient_clip": {
+            "id": "ch01_amb_a",
+            "title": "거실 대기 화면",
+            "desc": "늦은 밤 도쿄 셰어하우스 1층 거실. 텔레비전 불빛만 조용히 흔들리고 있다.",
+            "duration": 20.0,
+            "video": "res://assets/video/ch01/ambient_a.ogv"
+          }
+        },
+        {
+          "id": "cam_b",
+          "label": "CAM-B",
+          "name": "KITCHEN & DINING",
+          "ambient_clip": {
+            "id": "ch01_amb_b",
+            "title": "주방 대기 화면",
+            "desc": "싱크대 위 커피 머신과 메모지. 누군가 남겨둔 컵이 식어가고 있다.",
+            "duration": 20.0,
+            "video": "res://assets/video/ch01/ambient_b.ogv"
+          }
+        }
+      ],
+      "cast": [
+        {
+          "name": "하루 (Haru, 26)",
+          "role": "프리랜서 사진작가",
+          "note": "거실 소파 단골. 최근 밤늦게 외출이 잦다."
+        },
+        {
+          "name": "미나 (Mina, 24)",
+          "role": "편집 디자이너",
+          "note": "주방에서 야식을 만들며 주민들과 고민 상담을 한다."
+        },
+        {
+          "name": "렌 (Ren, 28)",
+          "role": "바텐더",
+          "note": "심야 귀가. CH.05 NIGHT CLUB과 연결된 인물."
+        },
+        {
+          "name": "소라 (Sora, 22)",
+          "role": "음대생",
+          "note": "헤드폰을 쓰고 거실 테이블에서 작곡 중."
+        },
+        {
+          "name": "켄지 (Kenji, 30)",
+          "role": "스타트업 개발자",
+          "note": "냉장고 음식 도난 사건의 범인을 찾고 있다."
+        },
+        {
+          "name": "유이 (Yui, 25)",
+          "role": "플로리스트",
+          "note": "새로 입주한 6번째 멤버. 비밀 편지를 숨기고 있다."
+        }
+      ],
+      "schedule": [
+        {
+          "id": "ep01",
+          "cam_id": "cam_a",
+          "start_time": "08:30",
+          "title": "아침 커피와 사라진 메모",
+          "desc": "출근 준비 중인 켄지가 식탁 위 의문의 쪽지를 발견하고 미나에게 묻는다.",
+          "duration": 35.0,
+          "video": "res://assets/video/ch01/ep01.ogv",
+          "chat": [
+            {
+              "at": 2.0,
+              "user": "tokyo_owl",
+              "text": "오 켄지 오늘 일찍 일어났네"
+            },
+            {
+              "at": 7.5,
+              "user": "mikan99",
+              "text": "잠깐 식탁에 저 노란 쪽지 뭐야??"
+            },
+            {
+              "at": 14.0,
+              "user": "cam_watcher",
+              "text": "미나 표정 살짝 굳은 거 봤음? ㄷㄷ"
+            },
+            {
+              "at": 23.0,
+              "user": "yui_fan",
+              "text": "유이가 어젯밤에 두고 간 거 아닌가"
+            }
+          ]
+        },
+        {
+          "id": "ep02",
+          "cam_id": "cam_b",
+          "start_time": "12:15",
+          "title": "냉장고 푸딩 실종 사건",
+          "desc": "점심을 먹으려던 소라가 이름 써둔 푸딩이 사라진 걸 보고 주방에서 범인을 추리한다.",
+          "duration": 30.0,
+          "video": "res://assets/video/ch01/ep02.ogv",
+          "chat": [
+            {
+              "at": 3.0,
+              "user": "pudding_police",
+              "text": "또 푸딩 사라졌대 ㅋㅋㅋ"
+            },
+            {
+              "at": 10.0,
+              "user": "ren_night",
+              "text": "새벽 3시에 렌이 먹는 거 본 사람?"
+            },
+            {
+              "at": 19.0,
+              "user": "shibuya_cat",
+              "text": "소라 진짜 억울해 보인다"
+            }
+          ]
+        },
+        {
+          "id": "ep03",
+          "cam_id": "cam_a",
+          "start_time": "18:40",
+          "title": "현관 앞에 놓인 꽃다발",
+          "desc": "유이가 주인 없는 흰 백합 꽃다발을 들고 거실로 들어온다. 하루가 사진을 찍어둔다.",
+          "duration": 40.0,
+          "video": "res://assets/video/ch01/ep03.ogv",
+          "chat": [
+            {
+              "at": 4.0,
+              "user": "flora_ai",
+              "text": "꽃다발 카드에 이름도 없네"
+            },
+            {
+              "at": 12.0,
+              "user": "haru_lens",
+              "text": "하루 카메라로 바로 찍는 거 프로답다"
+            },
+            {
+              "at": 25.0,
+              "user": "parallel_tv",
+              "text": "CH.02 호텔 에피소드랑 이어지는 복선인가?"
+            }
+          ]
+        },
+        {
+          "id": "ep04",
+          "cam_id": "cam_b",
+          "start_time": "21:10",
+          "title": "야식 라멘과 비밀 고백",
+          "desc": "미나와 유이가 단둘이 주방에서 라멘을 끓이며, 입주 전 도쿄에 온 진짜 이유를 털어놓는다.",
+          "duration": 45.0,
+          "video": "res://assets/video/ch01/ep04.ogv",
+          "chat": [
+            {
+              "at": 3.0,
+              "user": "midnight_ramen",
+              "text": "이 시간에 라멘은 반칙이지..."
+            },
+            {
+              "at": 11.0,
+              "user": "drama_lover",
+              "text": "유이 목소리 톤 바뀐 거 봐 진지한 얘기 나온다"
+            },
+            {
+              "at": 22.0,
+              "user": "tokyo_owl",
+              "text": "헐 이 셰어하우스 전 주인이 유이 언니였다고?!"
+            },
+            {
+              "at": 34.0,
+              "user": "mikan99",
+              "text": "오늘 회차 레전드네 아카이브 저장각"
+            }
+          ]
+        },
+        {
+          "id": "ep05",
+          "cam_id": "cam_a",
+          "start_time": "23:00",
+          "title": "자정 직전, 거실의 엇갈린 시선",
+          "desc": "출근 준비를 마친 렌이 거실을 지나가다 하루와 짧은 대화를 나눈다. 묘한 긴장감이 흐른다.",
+          "duration": 45.0,
+          "video": "res://assets/video/ch01/ep05.ogv",
+          "chat": [
+            {
+              "at": 2.5,
+              "user": "night_shift",
+              "text": "렌 지금 NIGHT CLUB 출근하는 길인가"
+            },
+            {
+              "at": 9.0,
+              "user": "cam_watcher",
+              "text": "하루가 건넨 봉투 뭐지??"
+            },
+            {
+              "at": 18.0,
+              "user": "shibuya_cat",
+              "text": "둘이 원래 아는 사이였어??"
+            },
+            {
+              "at": 29.0,
+              "user": "parallel_tv",
+              "text": "CH.05 심야 방송으로 바로 이어지겠네"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch02",
+      "number": "CH.02",
+      "name": "HOTEL",
+      "tagline": "체크인과 체크아웃 사이, 호텔 손님들의 비밀스러운 이야기",
+      "access": "sub",
+      "product_id": "sub_single_ch02",
+      "theme_color": "#eac35a",
+      "cameras": [
+        {
+          "id": "cam_a",
+          "label": "CAM-A",
+          "name": "LOBBY LOUNGE",
+          "ambient_clip": {
+            "id": "ch02_amb_a",
+            "title": "호텔 로비 대기 화면",
+            "desc": "은은한 재즈와 샹들리에 불빛 아래 체크인 카운터가 조용히 빛난다.",
+            "duration": 20.0,
+            "video": "res://assets/video/ch02/ambient_a.ogv"
+          }
+        }
+      ],
+      "cast": [
+        {
+          "name": "아오이 (Aoi, 32)",
+          "role": "야간 컨시어지",
+          "note": "모든 투숙객의 표정을 기억하는 베테랑."
+        },
+        {
+          "name": "402호 투숙객",
+          "role": "신원 미상",
+          "note": "현금으로 7박을 연장했다."
+        }
+      ],
+      "schedule": [
+        {
+          "id": "h_ep01",
+          "cam_id": "cam_a",
+          "start_time": "22:00",
+          "title": "가짜 이름으로 체크인한 손님",
+          "desc": "비에 젖은 트렌치코트 차림의 손님이 가죽 가방 하나만 들고 로비에 들어선다.",
+          "duration": 35.0,
+          "video": "res://assets/video/ch02/ep01.ogv",
+          "chat": [
+            {
+              "at": 3.0,
+              "user": "hotel_noir",
+              "text": "컨시어지 눈빛이 바로 알아챈 것 같은데"
+            },
+            {
+              "at": 14.0,
+              "user": "guest402",
+              "text": "저 가방 CH.01에서 본 거랑 똑같지 않아?"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch03",
+      "number": "CH.03",
+      "name": "ISLAND",
+      "tagline": "외딴 남쪽 섬, 8일간의 가상 연애 리얼리티",
+      "access": "sub",
+      "product_id": "sub_all",
+      "theme_color": "#ff7b89",
+      "cameras": [
+        {
+          "id": "cam_a",
+          "label": "CAM-A",
+          "name": "BEACH TERRACE",
+          "ambient_clip": {
+            "id": "ch03_amb_a",
+            "title": "해변 테라스 대기 화면",
+            "desc": "파도 소리와 함께 모닥불 자리가 잔잔하게 흔들린다.",
+            "duration": 20.0,
+            "video": "res://assets/video/ch03/ambient_a.ogv"
+          }
+        }
+      ],
+      "cast": [
+        {
+          "name": "카이 (Kai, 25)",
+          "role": "서핑 강사",
+          "note": "첫인상 투표 1위. 하지만 마음이 흔들리고 있다."
+        },
+        {
+          "name": "리나 (Rina, 24)",
+          "role": "모델",
+          "note": "오늘 밤 비밀 데이트권을 사용할 예정."
+        }
+      ],
+      "schedule": [
+        {
+          "id": "i_ep01",
+          "cam_id": "cam_a",
+          "start_time": "20:00",
+          "title": "노을 아래 비밀 데이트 지목",
+          "desc": "테라스에 모인 출연진 앞에서 리나가 예상 밖의 이름을 부른다.",
+          "duration": 40.0,
+          "video": "res://assets/video/ch03/ep01.ogv",
+          "chat": [
+            {
+              "at": 4.0,
+              "user": "island_pick",
+              "text": "와 반전 미쳤다 카이가 아니라고??"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch04",
+      "number": "CH.04",
+      "name": "APARTMENT",
+      "tagline": "복도와 엘리베이터가 지켜보는 아파트 주민들의 사연",
+      "access": "sub",
+      "product_id": "sub_all",
+      "theme_color": "#9be070",
+      "cameras": [
+        {
+          "id": "cam_a",
+          "label": "CAM-A",
+          "name": "3F CORRIDOR",
+          "ambient_clip": {
+            "id": "ch04_amb_a",
+            "title": "3층 복도 대기 화면",
+            "desc": "센서등이 꺼진 조용한 아파트 복도. 301호 문틈으로 불빛이 새어 나온다.",
+            "duration": 20.0,
+            "video": "res://assets/video/ch04/ambient_a.ogv"
+          }
+        }
+      ],
+      "cast": [
+        {
+          "name": "302호 부부",
+          "role": "신혼",
+          "note": "매일 밤 10시마다 택배 상자가 쌓인다."
+        }
+      ],
+      "schedule": [
+        {
+          "id": "a_ep01",
+          "cam_id": "cam_a",
+          "start_time": "22:30",
+          "title": "잘못 배달된 301호 택배",
+          "desc": "복도 끝에서 누군가 문 앞 상자를 바꿔치기한다.",
+          "duration": 35.0,
+          "video": "res://assets/video/ch04/ep01.ogv",
+          "chat": [
+            {
+              "at": 5.0,
+              "user": "apt301",
+              "text": "CCTV 301호 팬이라면 소름 돋는 구도네 ㅋㅋ"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ch05",
+      "number": "CH.05",
+      "name": "NIGHT CLUB",
+      "tagline": "자정 이후 시작되는 도쿄 심야 사교 드라마",
+      "access": "sub",
+      "product_id": "sub_premium",
+      "theme_color": "#c77dff",
+      "cameras": [
+        {
+          "id": "cam_a",
+          "label": "CAM-A",
+          "name": "VIP LOUNGE BAR",
+          "ambient_clip": {
+            "id": "ch05_amb_a",
+            "title": "VIP 라운지 대기 화면",
+            "desc": "보랏빛 네온과 낮은 베이스 비트 사이로 바 카운터가 비친다.",
+            "duration": 20.0,
+            "video": "res://assets/video/ch05/ambient_a.ogv"
+          }
+        }
+      ],
+      "cast": [
+        {
+          "name": "렌 (Ren, 28)",
+          "role": "헤드 바텐더",
+          "note": "CH.01 TOKYO HOUSE 주민. VIP 테이블의 비밀을 알고 있다."
+        },
+        {
+          "name": "레오나 (Reona, 29)",
+          "role": "클럽 오너",
+          "note": "자정마다 특정 손님에게만 열쇠를 건넨다."
+        }
+      ],
+      "schedule": [
+        {
+          "id": "n_ep01",
+          "cam_id": "cam_a",
+          "start_time": "23:30",
+          "title": "VIP 테이블의 거래",
+          "desc": "렌이 칵테일을 서빙하며 레오나에게 작은 USB를 넘긴다.",
+          "duration": 40.0,
+          "video": "res://assets/video/ch05/ep01.ogv",
+          "chat": [
+            {
+              "at": 4.0,
+              "user": "neon_tokyo",
+              "text": "CH.01에서 하루가 준 봉투가 이거였어?!"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
