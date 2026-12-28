@@ -29,3 +29,15 @@ git push -u origin main
 
 - 로컬 테스트: `tools/cctv_filter.py`로 생성한 `.ogv`를 `assets/video/ch01/ep01.ogv` 경로에 배치.
 - 원격 배포: Cloudflare R2 등에 `.ogv`와 `channels.json`을 올리고 `scripts/autoload/settings.gd`의 `remote_manifest_url`을 지정하면 `ChannelManager`가 자동 캐싱(`user://cache/`) 후 재생합니다.
+
+## iOS 빌드
+
+```bash
+mkdir -p build/ios
+/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release iOS build/ios/fancam.ipa
+open build/ios/fancam.xcodeproj
+```
+
+내보내기는 Xcode 프로젝트까지만 만듭니다. 서명, 실기기 실행, 업로드는 Xcode에서 합니다.
+
+결제 로직 테스트: `godot --headless --path . res://tests/test_store.tscn`

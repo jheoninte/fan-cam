@@ -38,7 +38,7 @@ func _ready() -> void:
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		info.add_theme_constant_override("separation", 3)
-		info.add_child(UiKit.label("%s  ·  %s" % [p.get("name", ""), p.get("price_label", "")], 19, UiKit.GOLD if pid != "free" else UiKit.CYAN))
+		info.add_child(UiKit.label("%s  ·  %s" % [p.get("name", ""), Store.price_label(p)], 19, UiKit.GOLD if pid != "free" else UiKit.CYAN))
 		info.add_child(UiKit.label(str(p.get("desc", "")), 15, UiKit.TEXT_DIM))
 		row.add_child(info)
 
@@ -46,17 +46,14 @@ func _ready() -> void:
 			var btn := UiKit.button("이용중" if owned else "선택", 44, UiKit.GOLD if not owned else Color.TRANSPARENT)
 			btn.custom_minimum_size.x = 96
 			btn.disabled = owned
-			btn.pressed.connect(func():
-				Store.buy(pid)
-				navigate.emit("account")
-			)
+			btn.pressed.connect(func(): Store.buy(pid))
 			row.add_child(btn)
 		list.add_child(card)
 
 	var restore_btn := UiKit.button("구매 복원 (Restore Purchases)", 48)
 	restore_btn.pressed.connect(func():
-		Store.restore()
 		show_toast("구매 복원을 요청했습니다.", UiKit.CYAN)
+		Store.restore()
 	)
 	list.add_child(restore_btn)
 
