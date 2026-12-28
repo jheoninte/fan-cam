@@ -38,6 +38,13 @@ var _still_prev: TextureRect
 var _still: TextureRect
 var _video: VideoStreamPlayer
 var _voice: AudioStreamPlayer
+var _ambient: AudioStreamPlayer
+var _ambient_pb: AudioStreamGeneratorPlayback
+var _ambient_phase := 0.0
+var _ambient_lp := 0.0
+var _ambient_mode := "ch01"
+var _is_night_clip := false
+var _flash_fx: ColorRect
 var _scanlines: ColorRect
 var _static_fx: ColorRect
 var _top_grad: TextureRect
@@ -94,6 +101,14 @@ func _init() -> void:
 	_voice.volume_db = 0.0
 	add_child(_voice)
 
+	_ambient = AudioStreamPlayer.new()
+	var gen := AudioStreamGenerator.new()
+	gen.mix_rate = 22050.0
+	gen.buffer_length = 0.25
+	_ambient.stream = gen
+	_ambient.volume_db = -24.0
+	add_child(_ambient)
+
 	_placeholder_box = VBoxContainer.new()
 	_placeholder_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_placeholder_box.offset_left = 44
@@ -122,6 +137,12 @@ func _init() -> void:
 
 	_static_fx = Crt.static_noise()
 	add_child(_static_fx)
+
+	_flash_fx = ColorRect.new()
+	_flash_fx.color = Color(1, 1, 1, 0.0)
+	_flash_fx.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_flash_fx.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_flash_fx)
 
 	var tl := VBoxContainer.new()
 	tl.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 14)
@@ -294,6 +315,7 @@ func _toggle_mute() -> void:
 	var db := -80.0 if Settings.muted else 0.0
 	_video.volume_db = db
 	_voice.volume_db = db
+	_ambient.volume_db = -80.0 if Settings.muted else -24.0
 	_mute_btn.text = "음소거" if Settings.muted else "소리 ON"
 	Sfx.play("click")
 
@@ -329,6 +351,12 @@ func play_clip(channel: Dictionary, camera: Dictionary, clip: Dictionary, offset
 	_length = maxf(float(clip.get("duration", 20.0)), 1.0)
 	_position = clampf(offset, 0.0, _length)
 	_accent = Color(str(channel.get("theme_color", "#4fd1e8")))
+	_ambient_mode = str(channel.get("id", "ch01"))
+	var st_hour := int(str(clip.get("start_time", "12:00")).split(":")[0]) if str(clip.get("start_time", "")).find(":") != -1 else 12
+	_is_night_clip = (st_hour >= 0 and st_hour <= 4)
+	var night_tint := Color(0.84, 0.91, 1.0, 1.0) if _is_night_clip else Color.WHITE
+	_still.self_modulate = night_tint
+	_still_prev.self_modulate = night_tint
 	_progress_bar.color = UiKit.GOLD if is_archive else _accent
 
 	_cam_label.text = "%s %s · %s" % [
@@ -363,6 +391,7 @@ func play_clip(channel: Dictionary, camera: Dictionary, clip: Dictionary, offset
 	_voice.stop()
 	_voice.stream = null
 	_voice.volume_db = db
+	_ambient.volume_db = -80.0 if Settings.muted else -24.0
 	_still.texture = null
 	_still_prev.texture = null
 	_still.scale = Vector2.ONE
@@ -464,8 +493,11 @@ func _process(delta: float) -> void:
 		if _use_still:
 			_apply_still_cut(_cut_index_for(_position), true)
 			_still.pivot_offset = _still.size * 0.5
-			var z := 1.0 + 0.075 * (0.5 - 0.5 * cos(_position / maxf(_length, 1.0) * PI * 2.0))
+			var z := 1.03 + 0.075 * (0.5 - 0.5 * cos(_position / maxf(_length, 1.0) * PI * 2.0))
 			_still.scale = Vector2(z, z)
+			var drift_x := sin(_position * 0.42) * 5.0
+			var drift_y := cos(_position * 0.31) * 3.0
+			_still.position = Vector2(drift_x, drift_y)
 		else:
 			_noise_t += delta
 			var v := 0.06 + 0.015 * sin(_noise_t * 18.0) + randf() * 0.008
@@ -506,6 +538,7 @@ func _process(delta: float) -> void:
 	else:
 		_countdown_pill.visible = false
 
+	_fill_ambient()
 	time_tick.emit(_position)
 
 
@@ -515,11 +548,15 @@ func _update_subtitle() -> void:
 		_subtitle_pill.visible = false
 		return
 	var current_text := ""
-	for s in subs:
+	for i in subs.size():
+		var s: Dictionary = subs[i]
 		var start_t := float(s.get("at", 0.0))
-		var end_t := float(s.get("end", start_t + 4.0))
+		var default_end := float(subs[i + 1].get("at", start_t + 9.0)) - 0.15 if i + 1 < subs.size() else start_t + 10.5
+		var end_t := float(s.get("end", default_end))
 		if _position >= start_t and _position <= end_t:
-			current_text = str(s.get("text", ""))
+			var spk := str(s.get("speaker", ""))
+			var txt := str(s.get("text", ""))
+			current_text = ("%s: %s" % [spk, txt]) if (spk != "" and spk != "현장 자막") else txt
 			break
 	if current_text != "":
 		_subtitle_label.text = current_text
@@ -531,3 +568,54 @@ func _update_subtitle() -> void:
 func _on_video_finished() -> void:
 	_voice.stop()
 	clip_finished.emit()
+
+
+func trigger_shutter_flash() -> void:
+	if _flash_fx == null:
+		return
+	_flash_fx.color.a = 0.72
+	var tw := create_tween()
+	tw.tween_property(_flash_fx, "color:a", 0.0, 0.22)
+	Crt.burst(_static_fx, 0.45, 0.16)
+
+
+func _fill_ambient() -> void:
+	if _ambient_pb == null or Settings.muted:
+		return
+	var target_db := -31.0 if (_voice.playing or _use_video) else -23.0
+	_ambient.volume_db = lerpf(_ambient.volume_db, target_db, 0.08)
+	var frames := _ambient_pb.get_frames_available()
+	if frames <= 0:
+		return
+	var sr := 22050.0
+	var cap := mini(frames, 512)
+	for _i in cap:
+		_ambient_phase += 1.0 / sr
+		var wn := randf() * 2.0 - 1.0
+		var s := 0.0
+		match _ambient_mode:
+			"ch02":
+				_ambient_lp = lerpf(_ambient_lp, wn, 0.06)
+				s = _ambient_lp * 0.24 + sin(_ambient_phase * TAU * 72.0) * 0.06
+			"ch03":
+				_ambient_lp = lerpf(_ambient_lp, wn, 0.11)
+				var surf := 0.45 + 0.55 * (0.5 + 0.5 * sin(_ambient_phase * TAU * 0.14))
+				s = _ambient_lp * 0.34 * surf
+			"ch04":
+				_ambient_lp = lerpf(_ambient_lp, wn, 0.04)
+				s = sin(_ambient_phase * TAU * 60.0) * 0.08 + sin(_ambient_phase * TAU * 120.0) * 0.03 + _ambient_lp * 0.12
+			"ch05":
+				var beat := pow(maxf(0.0, sin(_ambient_phase * TAU * 1.95)), 6.0)
+				_ambient_lp = lerpf(_ambient_lp, wn, 0.05)
+				s = sin(_ambient_phase * TAU * 52.0) * (0.14 + 0.16 * beat) + _ambient_lp * 0.1
+			_:
+				_ambient_lp = lerpf(_ambient_lp, wn, 0.05)
+				s = _ambient_lp * 0.18 + sin(_ambient_phase * TAU * 55.0) * 0.05
+		_ambient_pb.push_frame(Vector2(s, s))
+
+
+func _ready() -> void:
+	if _ambient != null:
+		_ambient.volume_db = -80.0 if Settings.muted else -24.0
+		_ambient.play()
+		_ambient_pb = _ambient.get_stream_playback() as AudioStreamGeneratorPlayback

@@ -263,3 +263,73 @@ func clue_for_episode(ep_id: String) -> Dictionary:
 		if str(item.get("ep_id", "")) == ep_id:
 			return item
 	return {}
+
+
+func total_clue_count() -> int:
+	var seen := {}
+	for ch in channels:
+		for ep in ch.get("schedule", []):
+			var ch_obj: Dictionary = ep.get("choice", {})
+			for opt in ch_obj.get("options", []):
+				var cid := str(opt.get("clue_id", ""))
+				if cid != "":
+					seen[cid] = true
+	return seen.size()
+
+
+func unlocked_clue_count() -> int:
+	return unlocked_clues.size()
+
+
+func connection_board() -> Array:
+	var defs := [
+		{
+			"id": "conn_mina_402",
+			"pair": "CH.01 미나 ↔ CH.02 402호",
+			"summary": "미나가 숨긴 자정 15분 결제 영수증은 CH.02 스위트 402호 '성인 2명' 기록과 정확히 겹친다. 그녀의 밤은 단순한 회사 상사와의 외도가 아니었다.",
+			"clue_ids": ["ch01_ep07_mina_key", "ch02_h_ep01_aoi_ledger"],
+		},
+		{
+			"id": "conn_yui_vip",
+			"pair": "CH.01 유이 ↔ CH.05 VIP-03",
+			"summary": "크림색 봉투 속 CH.05 초대장과 검은 키 'VIP-03' 출입 로그의 '22세 · 여대생' 메모가 일치한다. 레오나의 계약서에는 이미 유이 이름이 적혀 있다.",
+			"clue_ids": ["ch01_ep03_yui_env", "ch05_n_ep01_blackkey", "ch05_n_ep02_black_env"],
+		},
+		{
+			"id": "conn_haru_402",
+			"pair": "CH.01 하루 ↔ CH.02 402호",
+			"summary": "하루의 암실 미공개 필름과 402호 은색 가방 속 흑백 밀착인화지가 같은 출처다. 누군가 셰어하우스의 밤을 비싼 값에 사들이고 있다.",
+			"clue_ids": ["ch01_ep03_haru_cam", "ch02_h_ep01_guest_case", "ch05_n_ep01_ren_note"],
+		},
+		{
+			"id": "conn_kenji_ren",
+			"pair": "CH.01 켄지 ↔ CH.05 렌",
+			"summary": "우리가 지켜보던 셰어하우스 실시간 스트림이 CH.05 VIP 룸 소파 뒤 노트북에도 그대로 열려 있었다. 렌과 켄지는 같은 편이었다.",
+			"clue_ids": ["ch05_n_ep02_second_silhouette"],
+		},
+		{
+			"id": "conn_island_hotel",
+			"pair": "CH.03 카이·리나 ↔ CH.02 호텔",
+			"summary": "리나의 약혼 반지와 카이의 심야 요트 허가증, 그리고 CH.02 호텔 키 알림. 섬 로맨스 쇼의 무카메라 시간대는 외부 VIP 거래 통로였다.",
+			"clue_ids": ["ch03_i_ep01_kai_phone", "ch03_i_ep02_ring", "ch03_i_ep02_boat_pass"],
+		},
+		{
+			"id": "conn_apt_mina",
+			"pair": "CH.04 302호 ↔ CH.01 미나",
+			"summary": "남편이 출장 간 밤 302호에 드나든 낯선 남자의 코트 속 명함은 미나의 직장 팀장 이름이었다. 301호 외시경은 이미 그 장면을 찍어 두었다.",
+			"clue_ids": ["ch04_a_ep02_visitor", "ch04_a_ep02_peephole"],
+		},
+	]
+	var out: Array = []
+	for d in defs:
+		var matched := 0
+		var req: Array = d["clue_ids"]
+		for cid in req:
+			if has_clue(str(cid)):
+				matched += 1
+		var entry: Dictionary = d.duplicate(true)
+		entry["unlocked"] = (matched > 0)
+		entry["matched"] = matched
+		entry["total"] = req.size()
+		out.append(entry)
+	return out

@@ -2,7 +2,7 @@ extends Node
 ## Short UI sound effects (compatible with cctv301 assets/audio/sfx/*.wav).
 
 const DIR := "res://assets/audio/sfx/%s.wav"
-const NAMES := ["click", "switch", "static", "shutter", "card"]
+const NAMES := ["click", "switch", "static", "shutter", "card", "stinger", "stamp"]
 const VOICES := 4
 
 var _streams := {}

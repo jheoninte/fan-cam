@@ -485,8 +485,14 @@ func _build_choice_card(parent: Control, ep: Dictionary, choice: Dictionary, acc
 
 
 func _apply_observation_choice(ep: Dictionary, opt: Dictionary) -> void:
-	Sfx.play("switch")
 	var clue_id := str(opt.get("clue_id", ""))
+	var is_new_clue := not ChannelManager.has_clue(clue_id)
+	Sfx.play("shutter")
+	if is_new_clue:
+		Sfx.play("stinger")
+	Haptics.play("static")
+	if _player != null and _player.has_method("trigger_shutter_flash"):
+		_player.trigger_shutter_flash()
 	var clue_info := {
 		"clue_id": clue_id,
 		"ep_id": str(ep.get("id", "")),
