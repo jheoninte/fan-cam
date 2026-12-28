@@ -1,83 +1,199 @@
 class_name LivePlayer
 extends Control
-## 16:9 Pseudo-Live CCTV & AI Fiction Broadcast Player.
-## Plays local res:// or cached user:// .ogv clips via VideoStreamTheora,
-## or renders an atmospheric procedural placeholder when video assets aren't ready yet.
+## Edge-to-edge 16:9 Pseudo-Live Broadcast Player.
+## Supports:
+## - Local res:// or cached user:// .ogv playback (with atmospheric placeholder fallback)
+## - Next-episode countdown during ambient loops
+## - Mute/Unmute toggle, Fullscreen toggle, Archive seek bar
+## - Swipe left/right gesture to zap channels
 
 signal clip_finished
 signal time_tick(position: float)
+signal swipe_channel(direction: int)  # +1 next, -1 prev
+signal fullscreen_toggled(is_full: bool)
+signal live_return_requested
 
 var _clip: Dictionary = {}
+var _next_ep: Dictionary = {}
 var _length := 20.0
 var _position := 0.0
 var _use_video := false
 var _is_archive := false
+var _is_fullscreen := false
+var _controls_visible := true
+var _seeking := false
 var _noise_t := 0.0
 var _accent := UiKit.CYAN
+
+var _drag_start := Vector2.INF
 
 var _bg: ColorRect
 var _video: VideoStreamPlayer
 var _scanlines: ColorRect
 var _static_fx: ColorRect
+var _top_grad: TextureRect
+var _bot_grad: TextureRect
+
 var _cam_label: Label
 var _clock_label: Label
+var _status_pill: PanelContainer
 var _status_label: Label
-var _ai_badge: Label
+var _ai_badge: PanelContainer
+var _countdown_pill: PanelContainer
+var _countdown_label: Label
+
+var _placeholder_box: VBoxContainer
 var _title_label: Label
 var _desc_label: Label
+
+var _controls_layer: Control
+var _mute_btn: Button
+var _full_btn: Button
+var _live_btn: Button
+var _seek_box: HBoxContainer
+var _seek_slider: HSlider
+var _seek_time: Label
 var _progress_bar: ColorRect
 
 
 func _init() -> void:
 	clip_contents = true
-	custom_minimum_size = Vector2(720, 405)  # 16:9
+	custom_minimum_size = Vector2(720, 405)
+	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	_bg = ColorRect.new()
-	_bg.color = Color("0c1317")
+	_bg.color = Color("0c1118")
 	_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_bg)
 
 	_video = VideoStreamPlayer.new()
 	_video.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_video.expand = true
+	_video.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_video.finished.connect(_on_video_finished)
 	add_child(_video)
 
-	# Placeholder center narrative panel (hidden when real .ogv plays)
-	var center := VBoxContainer.new()
-	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	center.offset_left = 36
-	center.offset_right = -36
-	center.alignment = BoxContainer.ALIGNMENT_CENTER
-	center.add_theme_constant_override("separation", 10)
-	add_child(center)
+	_placeholder_box = VBoxContainer.new()
+	_placeholder_box.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_placeholder_box.offset_left = 44
+	_placeholder_box.offset_right = -44
+	_placeholder_box.alignment = BoxContainer.ALIGNMENT_CENTER
+	_placeholder_box.add_theme_constant_override("separation", 10)
+	_placeholder_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_placeholder_box)
 
-	_title_label = UiKit.label("", 26, UiKit.TEXT, true)
+	_title_label = UiKit.label("", 25, UiKit.TEXT, true)
 	_title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	center.add_child(_title_label)
+	_placeholder_box.add_child(_title_label)
 
-	_desc_label = UiKit.label("", 20, UiKit.TEXT_DIM, true)
+	_desc_label = UiKit.label("", 18, Color(0.84, 0.88, 0.94, 0.82), true)
 	_desc_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	center.add_child(_desc_label)
+	_placeholder_box.add_child(_desc_label)
 
 	_scanlines = Crt.scanlines()
+	_scanlines.modulate.a = 0.55
 	add_child(_scanlines)
+
+	_top_grad = _make_gradient(true)
+	add_child(_top_grad)
+	_bot_grad = _make_gradient(false)
+	add_child(_bot_grad)
 
 	_static_fx = Crt.static_noise()
 	add_child(_static_fx)
 
-	# HUD Overlays (never burned into AI video)
-	_cam_label = _hud_label(Control.PRESET_TOP_LEFT, 14)
-	_clock_label = _hud_label(Control.PRESET_TOP_RIGHT, 14)
-	_clock_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	var tl := VBoxContainer.new()
+	tl.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT, Control.PRESET_MODE_MINSIZE, 14)
+	tl.add_theme_constant_override("separation", 2)
+	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(tl)
 
-	_ai_badge = _hud_label(Control.PRESET_BOTTOM_LEFT, 14)
-	_ai_badge.text = "AI FICTION · VIRTUAL CAST"
-	_ai_badge.add_theme_font_size_override("font_size", 16)
-	_ai_badge.add_theme_color_override("font_color", Color(0.85, 0.92, 0.95, 0.78))
+	_cam_label = UiKit.mono_label("", 17, Color.WHITE)
+	_cam_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	_cam_label.add_theme_constant_override("outline_size", 4)
+	tl.add_child(_cam_label)
 
-	_status_label = _hud_label(Control.PRESET_BOTTOM_RIGHT, 14)
-	_status_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	_clock_label = UiKit.mono_label("", 14, Color(0.85, 0.90, 0.95, 0.78))
+	tl.add_child(_clock_label)
+
+	_status_pill = PanelContainer.new()
+	_status_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_status_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
+	_status_pill.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	_status_pill.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.LIVE, Color.TRANSPARENT, 999, 10, 4, 0))
+	_status_label = UiKit.mono_label("● LIVE", 15, Color.WHITE)
+	_status_pill.add_child(_status_label)
+	add_child(_status_pill)
+
+	_ai_badge = UiKit.pill_badge("AI 픽션 · 가상 출연진", Color(0.03, 0.05, 0.08, 0.72), Color(0.88, 0.92, 0.97, 0.88), 13)
+	_ai_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_ai_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
+	_ai_badge.offset_bottom = -16
+	_ai_badge.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	add_child(_ai_badge)
+
+	_countdown_pill = PanelContainer.new()
+	_countdown_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_countdown_pill.set_anchors_and_offsets_preset(Control.PRESET_CENTER_BOTTOM, Control.PRESET_MODE_MINSIZE, 0)
+	_countdown_pill.offset_bottom = -58
+	_countdown_pill.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	_countdown_pill.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_countdown_pill.add_theme_stylebox_override("panel", UiKit.style_box(Color(0.04, 0.06, 0.10, 0.82), UiKit.BORDER_HI, 999, 14, 5, 1))
+	_countdown_label = UiKit.label("", 15, UiKit.TEXT, false)
+	_countdown_pill.add_child(_countdown_label)
+	_countdown_pill.visible = false
+	add_child(_countdown_pill)
+
+	_controls_layer = Control.new()
+	_controls_layer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_controls_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(_controls_layer)
+
+	var br := HBoxContainer.new()
+	br.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT, Control.PRESET_MODE_MINSIZE, 12)
+	br.offset_bottom = -14
+	br.grow_horizontal = Control.GROW_DIRECTION_BEGIN
+	br.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	br.add_theme_constant_override("separation", 6)
+	_controls_layer.add_child(br)
+
+	_live_btn = _overlay_btn("LIVE 복귀", UiKit.LIVE)
+	_live_btn.visible = false
+	_live_btn.pressed.connect(func(): live_return_requested.emit())
+	br.add_child(_live_btn)
+
+	_mute_btn = _overlay_btn("음소거" if Settings.muted else "소리 ON", Color(0.04, 0.06, 0.10, 0.78))
+	_mute_btn.pressed.connect(_toggle_mute)
+	br.add_child(_mute_btn)
+
+	_full_btn = _overlay_btn("전체", Color(0.04, 0.06, 0.10, 0.78))
+	_full_btn.pressed.connect(_toggle_fullscreen)
+	br.add_child(_full_btn)
+
+	_seek_box = HBoxContainer.new()
+	_seek_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 12)
+	_seek_box.offset_bottom = -56
+	_seek_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	_seek_box.add_theme_constant_override("separation", 8)
+	_seek_box.visible = false
+	_controls_layer.add_child(_seek_box)
+
+	_seek_slider = HSlider.new()
+	_seek_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_seek_slider.min_value = 0.0
+	_seek_slider.max_value = 100.0
+	_seek_slider.step = 0.1
+	_seek_slider.drag_started.connect(func(): _seeking = true)
+	_seek_slider.drag_ended.connect(func(changed: bool):
+		_seeking = false
+		if changed:
+			seek(_seek_slider.value)
+	)
+	_seek_box.add_child(_seek_slider)
+
+	_seek_time = UiKit.mono_label("00:00 / 00:00", 14, Color.WHITE)
+	_seek_box.add_child(_seek_time)
 
 	_progress_bar = ColorRect.new()
 	_progress_bar.color = UiKit.CYAN
@@ -85,42 +201,105 @@ func _init() -> void:
 	_progress_bar.anchor_right = 0.0
 	_progress_bar.anchor_top = 1.0
 	_progress_bar.anchor_bottom = 1.0
-	_progress_bar.offset_top = -4
+	_progress_bar.offset_top = -3
 	_progress_bar.offset_bottom = 0
+	_progress_bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(_progress_bar)
 
 
-func _hud_label(preset: int, margin: int) -> Label:
-	var l := UiKit.mono_label("", 18, Color(0.94, 0.98, 0.98, 0.95))
-	l.add_theme_color_override("font_outline_color", Color.BLACK)
-	l.add_theme_constant_override("outline_size", 5)
-	l.set_anchors_and_offsets_preset(preset, Control.PRESET_MODE_MINSIZE, margin)
-	if preset in [Control.PRESET_TOP_RIGHT, Control.PRESET_BOTTOM_RIGHT]:
-		l.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	if preset in [Control.PRESET_BOTTOM_LEFT, Control.PRESET_BOTTOM_RIGHT]:
-		l.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	add_child(l)
-	return l
+func _make_gradient(top: bool) -> TextureRect:
+	var g := Gradient.new()
+	g.colors = PackedColorArray([Color(0, 0, 0, 0.72), Color(0, 0, 0, 0.0)]) if top else PackedColorArray([Color(0, 0, 0, 0.0), Color(0, 0, 0, 0.80)])
+	var tex := GradientTexture2D.new()
+	tex.gradient = g
+	tex.fill_from = Vector2(0, 0)
+	tex.fill_to = Vector2(0, 1)
+	var r := TextureRect.new()
+	r.texture = tex
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	r.anchor_left = 0.0
+	r.anchor_right = 1.0
+	if top:
+		r.anchor_top = 0.0
+		r.anchor_bottom = 0.28
+	else:
+		r.anchor_top = 0.62
+		r.anchor_bottom = 1.0
+	return r
 
 
-func play_clip(channel: Dictionary, camera: Dictionary, clip: Dictionary, offset: float = 0.0, is_archive: bool = false, trigger_static: bool = true) -> void:
+func _overlay_btn(text: String, bg: Color) -> Button:
+	var b := Button.new()
+	b.text = text
+	b.custom_minimum_size = Vector2(0, 34)
+	b.add_theme_font_size_override("font_size", 14)
+	b.add_theme_stylebox_override("normal", UiKit.style_box(bg, Color(1, 1, 1, 0.22), 999, 12, 4, 1))
+	b.add_theme_stylebox_override("hover", UiKit.style_box(bg.lightened(0.15), Color.WHITE, 999, 12, 4, 1))
+	b.add_theme_stylebox_override("pressed", UiKit.style_box(bg.lightened(0.25), Color.WHITE, 999, 12, 4, 1))
+	b.add_theme_color_override("font_color", Color.WHITE)
+	return b
+
+
+func _toggle_mute() -> void:
+	Settings.muted = not Settings.muted
+	Settings.save()
+	_video.volume_db = -80.0 if Settings.muted else 0.0
+	_mute_btn.text = "음소거" if Settings.muted else "소리 ON"
+	Sfx.play("click")
+
+
+func _toggle_fullscreen() -> void:
+	_is_fullscreen = not _is_fullscreen
+	_full_btn.text = "축소" if _is_fullscreen else "전체"
+	fullscreen_toggled.emit(_is_fullscreen)
+	Sfx.play("switch")
+
+
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			_drag_start = event.position
+		else:
+			if _drag_start != Vector2.INF:
+				var dx: float = event.position.x - _drag_start.x
+				var dy: float = absf(event.position.y - _drag_start.y)
+				if absf(dx) > 65.0 and dy < 80.0:
+					swipe_channel.emit(-1 if dx > 0.0 else 1)
+				elif absf(dx) < 14.0 and dy < 14.0:
+					_controls_visible = not _controls_visible
+					_controls_layer.visible = _controls_visible
+			_drag_start = Vector2.INF
+
+
+func play_clip(channel: Dictionary, camera: Dictionary, clip: Dictionary, offset: float = 0.0,
+		is_archive: bool = false, trigger_static: bool = true, next_ep: Dictionary = {}) -> void:
 	_clip = clip
+	_next_ep = next_ep
 	_is_archive = is_archive
 	_length = maxf(float(clip.get("duration", 20.0)), 1.0)
 	_position = clampf(offset, 0.0, _length)
-	_accent = Color(str(channel.get("theme_color", "#5fd8e6")))
-	_progress_bar.color = _accent
+	_accent = Color(str(channel.get("theme_color", "#4fd1e8")))
+	_progress_bar.color = UiKit.GOLD if is_archive else _accent
 
-	_cam_label.text = "%s %s · %s %s" % [
+	_cam_label.text = "%s %s · %s" % [
 		channel.get("number", "CH.01"),
 		channel.get("name", ""),
 		camera.get("label", "CAM-A"),
-		camera.get("name", ""),
 	]
+
+	_live_btn.visible = is_archive
+	_seek_box.visible = is_archive
+	_seek_slider.max_value = _length
+	_seek_slider.value = _position
+
+	_status_pill.add_theme_stylebox_override("panel",
+		UiKit.style_box(UiKit.GOLD if is_archive else UiKit.LIVE, Color.TRANSPARENT, 999, 10, 4, 0))
+	_status_label.add_theme_color_override("font_color", Color("07090d") if is_archive else Color.WHITE)
 
 	_use_video = false
 	_video.stop()
 	_video.stream = null
+	_video.volume_db = -80.0 if Settings.muted else 0.0
 	var video_path := ChannelManager.resolve_video_path(clip)
 	if video_path != "":
 		var stream := VideoStreamTheora.new()
@@ -132,39 +311,65 @@ func play_clip(channel: Dictionary, camera: Dictionary, clip: Dictionary, offset
 		_use_video = true
 
 	_video.visible = _use_video
-	_title_label.visible = not _use_video
-	_desc_label.visible = not _use_video
-	_title_label.text = "[%s] %s" % ["ARCHIVE" if is_archive else "ON AIR", str(clip.get("title", ""))]
+	_placeholder_box.visible = not _use_video
+	_title_label.text = str(clip.get("title", ""))
 	_desc_label.text = str(clip.get("desc", ""))
 
 	if trigger_static:
-		Crt.burst(_static_fx, 0.85, 0.35)
+		Crt.burst(_static_fx, 0.72, 0.28)
+
+
+func seek(t: float) -> void:
+	_position = clampf(t, 0.0, _length)
+	if _use_video:
+		if not _video.is_playing():
+			_video.play()
+		_video.stream_position = _position
 
 
 func _process(delta: float) -> void:
 	if _use_video:
-		_position = minf(_video.stream_position, _length)
+		if not _seeking:
+			_position = minf(_video.stream_position, _length)
 	else:
-		_position += delta
+		if not _seeking:
+			_position += delta
 		_noise_t += delta
-		var v := 0.055 + 0.012 * sin(_noise_t * 24.0) + randf() * 0.008
-		_bg.color = Color(_accent.r * v * 2.2, _accent.g * v * 2.2, _accent.b * v * 2.2, 1.0)
+		var v := 0.06 + 0.015 * sin(_noise_t * 18.0) + randf() * 0.008
+		_bg.color = Color(
+			lerpf(0.04, _accent.r, 0.28) + v * 0.35,
+			lerpf(0.05, _accent.g, 0.28) + v * 0.35,
+			lerpf(0.08, _accent.b, 0.28) + v * 0.35,
+			1.0
+		)
 		if _position >= _length:
 			_on_video_finished()
 
-	var ratio := clampf(_position / _length, 0.0, 1.0)
-	_progress_bar.anchor_right = ratio
+	_progress_bar.anchor_right = clampf(_position / _length, 0.0, 1.0)
+	if _is_archive and not _seeking:
+		_seek_slider.value = _position
+		_seek_time.text = "%s / %s" % [UiKit.format_countdown(_position), UiKit.format_countdown(_length)]
 
 	var dt := Time.get_datetime_dict_from_system()
-	_clock_label.text = "%04d/%02d/%02d %02d:%02d:%02d" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
+	_clock_label.text = "%04d.%02d.%02d %02d:%02d:%02d" % [dt.year, dt.month, dt.day, dt.hour, dt.minute, dt.second]
 
-	var blink := fmod(Time.get_ticks_msec() / 500.0, 2.0) < 1.0
+	var blink := fmod(Time.get_ticks_msec() / 550.0, 2.0) < 1.0
 	if _is_archive:
-		_status_label.text = "▶ ARCHIVE %02d:%02d" % [int(_position) / 60, int(_position) % 60]
-		_status_label.add_theme_color_override("font_color", UiKit.GOLD)
+		_status_label.text = "▶ 다시보기"
 	else:
-		_status_label.text = "● LIVE" if blink else "  LIVE"
-		_status_label.add_theme_color_override("font_color", UiKit.ALERT)
+		_status_label.text = "● LIVE" if blink else "○ LIVE"
+
+	if not _is_archive and not _next_ep.is_empty():
+		var now_sec: float = dt.hour * 3600 + dt.minute * 60 + dt.second
+		var target := ChannelManager._hhmm_to_sec(str(_next_ep.get("start_time", "00:00")))
+		var wait := target - now_sec
+		if wait > 0.0:
+			_countdown_pill.visible = true
+			_countdown_label.text = "다음 사건까지 %s  ·  %s" % [UiKit.format_countdown(wait), str(_next_ep.get("title", ""))]
+		else:
+			_countdown_pill.visible = false
+	else:
+		_countdown_pill.visible = false
 
 	time_tick.emit(_position)
 

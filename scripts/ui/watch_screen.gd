@@ -1,14 +1,15 @@
 class_name WatchScreen
 extends ScreenBase
-## Main passive-observation screen:
-## Top bar + 16:9 LivePlayer + Channel/Cam switcher + Live Chat / Timeline / Cast tabs.
+## Primary LIVE viewing screen:
+## Edge-to-edge 16:9 LivePlayer + channel/cam pill strips + Chat / Timeline / Cast sub-tabs.
 
 var _player: LivePlayer
 var _channel_bar: HBoxContainer
 var _cam_bar: HBoxContainer
+var _subtab_bar: HBoxContainer
+var _lower_section: VBoxContainer
 var _tab_content: VBoxContainer
-var _live_return_btn: Button
-var _active_tab := "chat"  # "chat", "timeline", "cast"
+var _active_tab := "chat"
 
 var _is_archive_mode := false
 var _active_clip: Dictionary = {}
@@ -19,97 +20,67 @@ var _chat_list: VBoxContainer
 func _ready() -> void:
 	var root := VBoxContainer.new()
 	root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	root.add_theme_constant_override("separation", 10)
+	root.add_theme_constant_override("separation", 0)
 	add_child(root)
 
-	# Safe-area spacer
-	var top_pad := Control.new()
-	top_pad.custom_minimum_size = Vector2(0, UiKit.safe_top())
-	root.add_child(top_pad)
-
-	# Header bar
-	var hdr := HBoxContainer.new()
-	hdr.add_theme_constant_override("separation", 10)
-	var hdr_margin := MarginContainer.new()
-	hdr_margin.add_theme_constant_override("margin_left", 18)
-	hdr_margin.add_theme_constant_override("margin_right", 18)
-	hdr_margin.add_child(hdr)
-	root.add_child(hdr_margin)
-
-	var brand := UiKit.mono_label("PARALLEL TV", 26, UiKit.CYAN)
-	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	hdr.add_child(brand)
-
-	_live_return_btn = UiKit.button("● LIVE 복귀", 48, UiKit.ALERT)
-	_live_return_btn.custom_minimum_size.x = 150
-	_live_return_btn.visible = false
-	_live_return_btn.pressed.connect(_return_to_live)
-	hdr.add_child(_live_return_btn)
-
-	var guide_btn := UiKit.button("편성표 / 구독", 48)
-	guide_btn.custom_minimum_size.x = 175
-	guide_btn.pressed.connect(func(): navigate.emit("guide"))
-	hdr.add_child(guide_btn)
-
-	# 16:9 Broadcast Player
 	_player = LivePlayer.new()
 	_player.clip_finished.connect(_on_clip_finished)
 	_player.time_tick.connect(_on_player_tick)
+	_player.swipe_channel.connect(_on_swipe_channel)
+	_player.fullscreen_toggled.connect(_on_fullscreen_toggled)
+	_player.live_return_requested.connect(_return_to_live)
 	root.add_child(_player)
 
-	# Channel Switcher Strip (CH.01 ~ CH.05)
+	_lower_section = VBoxContainer.new()
+	_lower_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_lower_section.add_theme_constant_override("separation", 10)
+	root.add_child(_lower_section)
+
+	var ch_pad := MarginContainer.new()
+	ch_pad.add_theme_constant_override("margin_top", 10)
+	_lower_section.add_child(ch_pad)
+
 	var ch_scroll := ScrollContainer.new()
 	ch_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ch_scroll.custom_minimum_size = Vector2(0, 62)
-	root.add_child(ch_scroll)
+	ch_scroll.custom_minimum_size = Vector2(0, 48)
+	ch_pad.add_child(ch_scroll)
 
 	_channel_bar = HBoxContainer.new()
 	_channel_bar.add_theme_constant_override("separation", 8)
-	var ch_pad := MarginContainer.new()
-	ch_pad.add_theme_constant_override("margin_left", 16)
-	ch_pad.add_theme_constant_override("margin_right", 16)
-	ch_pad.add_child(_channel_bar)
-	ch_scroll.add_child(ch_pad)
+	var ch_inner := MarginContainer.new()
+	ch_inner.add_theme_constant_override("margin_left", 16)
+	ch_inner.add_theme_constant_override("margin_right", 16)
+	ch_inner.add_child(_channel_bar)
+	ch_scroll.add_child(ch_inner)
 
-	# Camera Angle Strip
-	_cam_bar = HBoxContainer.new()
-	_cam_bar.add_theme_constant_override("separation", 8)
 	var cam_pad := MarginContainer.new()
 	cam_pad.add_theme_constant_override("margin_left", 16)
 	cam_pad.add_theme_constant_override("margin_right", 16)
-	cam_pad.add_child(_cam_bar)
-	root.add_child(cam_pad)
+	_lower_section.add_child(cam_pad)
 
-	# Bottom Tabs (Chat / Timeline / Cast)
-	var tab_row := HBoxContainer.new()
-	tab_row.add_theme_constant_override("separation", 8)
+	_cam_bar = HBoxContainer.new()
+	_cam_bar.add_theme_constant_override("separation", 8)
+	cam_pad.add_child(_cam_bar)
+
 	var tab_pad := MarginContainer.new()
 	tab_pad.add_theme_constant_override("margin_left", 16)
 	tab_pad.add_theme_constant_override("margin_right", 16)
-	tab_pad.add_child(tab_row)
-	root.add_child(tab_pad)
+	_lower_section.add_child(tab_pad)
 
-	for t in [["chat", "가상 시청자 채팅"], ["timeline", "오늘의 사건"], ["cast", "출연진"]]:
-		var b := UiKit.button(t[1], 52)
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		var tid: String = t[0]
-		b.pressed.connect(func():
-			_active_tab = tid
-			_rebuild_tab()
-		)
-		tab_row.add_child(b)
+	_subtab_bar = HBoxContainer.new()
+	_subtab_bar.add_theme_constant_override("separation", 8)
+	tab_pad.add_child(_subtab_bar)
 
-	# Scrollable Tab Body
 	var body_scroll := ScrollContainer.new()
 	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	root.add_child(body_scroll)
+	_lower_section.add_child(body_scroll)
 
 	var body_margin := MarginContainer.new()
 	body_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_margin.add_theme_constant_override("margin_left", 16)
 	body_margin.add_theme_constant_override("margin_right", 16)
-	body_margin.add_theme_constant_override("margin_bottom", 24)
+	body_margin.add_theme_constant_override("margin_bottom", 18)
 	body_scroll.add_child(body_margin)
 
 	_tab_content = VBoxContainer.new()
@@ -119,7 +90,32 @@ func _ready() -> void:
 
 	Store.entitlements_changed.connect(_rebuild_channel_bar)
 	_rebuild_channel_bar()
+	_rebuild_subtabs()
 	_tune_current_live(true)
+
+
+func play_external_archive(channel_id: String, ep: Dictionary) -> void:
+	ChannelManager.select_channel(channel_id, str(ep.get("cam_id", "")))
+	_rebuild_channel_bar()
+	_play_archive_episode(ep)
+
+
+func _on_fullscreen_toggled(is_full: bool) -> void:
+	_lower_section.visible = not is_full
+	_player.size_flags_vertical = Control.SIZE_EXPAND_FILL if is_full else Control.SIZE_FILL
+
+
+func _on_swipe_channel(direction: int) -> void:
+	var list := ChannelManager.channels
+	if list.is_empty():
+		return
+	var cur_idx := 0
+	for i in list.size():
+		if str(list[i].get("id", "")) == ChannelManager.current_channel_id:
+			cur_idx = i
+			break
+	var next_idx := (cur_idx + direction + list.size()) % list.size()
+	_on_select_channel(list[next_idx])
 
 
 func _rebuild_channel_bar() -> void:
@@ -129,9 +125,9 @@ func _rebuild_channel_bar() -> void:
 		var cid := str(ch.get("id", ""))
 		var unlocked := Store.has_channel_access(ch)
 		var is_cur := cid == ChannelManager.current_channel_id
-		var prefix := "" if unlocked else "🔒 "
-		var accent := Color(str(ch.get("theme_color", "#5fd8e6"))) if is_cur else Color.TRANSPARENT
-		var b := UiKit.button("%s%s %s" % [prefix, ch.get("number", ""), ch.get("name", "")], 52, accent)
+		var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
+		var text := "%s%s %s" % ["" if unlocked else "🔒 ", ch.get("number", ""), ch.get("name", "")]
+		var b := UiKit.pill_button(text, is_cur, accent, 44, 17)
 		b.pressed.connect(func(): _on_select_channel(ch))
 		_channel_bar.add_child(b)
 	_rebuild_cam_bar()
@@ -141,11 +137,11 @@ func _rebuild_cam_bar() -> void:
 	for c in _cam_bar.get_children():
 		c.queue_free()
 	var ch := ChannelManager.current_channel()
+	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 	for cam in ch.get("cameras", []):
 		var cam_id := str(cam.get("id", ""))
 		var is_cur := cam_id == ChannelManager.current_cam_id
-		var accent := Color(str(ch.get("theme_color", "#5fd8e6"))) if is_cur else Color.TRANSPARENT
-		var b := UiKit.button("%s · %s" % [cam.get("label", ""), cam.get("name", "")], 44, accent)
+		var b := UiKit.pill_button("%s · %s" % [cam.get("label", ""), cam.get("name", "")], is_cur, accent, 36, 15)
 		b.pressed.connect(func():
 			Sfx.play("switch")
 			ChannelManager.select_camera(cam_id)
@@ -155,32 +151,52 @@ func _rebuild_cam_bar() -> void:
 		_cam_bar.add_child(b)
 
 
+func _rebuild_subtabs() -> void:
+	for c in _subtab_bar.get_children():
+		c.queue_free()
+	var ch := ChannelManager.current_channel()
+	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
+	for t in [["chat", "실시간 채팅"], ["timeline", "오늘의 사건"], ["cast", "출연진"]]:
+		var tid: String = t[0]
+		var b := UiKit.pill_button(t[1], _active_tab == tid, accent, 44, 17)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		b.pressed.connect(func():
+			_active_tab = tid
+			_rebuild_subtabs()
+			_rebuild_tab()
+		)
+		_subtab_bar.add_child(b)
+
+
 func _on_select_channel(ch: Dictionary) -> void:
 	if not Store.has_channel_access(ch):
-		show_toast("%s %s 채널은 구독이 필요합니다. 편성표에서 이용권을 확인하세요." % [ch.get("number", ""), ch.get("name", "")], UiKit.GOLD)
-		navigate.emit("guide")
+		request_paywall.emit({
+			"title": "%s %s 구독 필요" % [ch.get("number", ""), ch.get("name", "")],
+			"desc": str(ch.get("tagline", "")),
+			"product_id": str(ch.get("product_id", "sub_all")),
+		})
 		return
 	Sfx.play("switch")
 	ChannelManager.select_channel(str(ch.get("id", "")))
 	_rebuild_channel_bar()
+	_rebuild_subtabs()
 	_tune_current_live(true)
 
 
 func _tune_current_live(trigger_static: bool) -> void:
 	_is_archive_mode = false
-	_live_return_btn.visible = false
 	var ch := ChannelManager.current_channel()
 	var cam := ChannelManager.current_camera()
 	var state := ChannelManager.resolve_live_state(ChannelManager.current_channel_id, ChannelManager.current_cam_id)
 	_active_clip = state.get("clip", {})
+	var next_ep: Dictionary = state.get("next_episode", {})
 	_shown_chat_indices.clear()
-	_player.play_clip(ch, cam, _active_clip, float(state.get("offset", 0.0)), false, trigger_static)
+	_player.play_clip(ch, cam, _active_clip, float(state.get("offset", 0.0)), false, trigger_static, next_ep)
 	_rebuild_tab()
 
 
 func _play_archive_episode(ep: Dictionary) -> void:
 	_is_archive_mode = true
-	_live_return_btn.visible = true
 	var ch := ChannelManager.current_channel()
 	var cam := ChannelManager.current_camera()
 	var ep_cam_id := str(ep.get("cam_id", ""))
@@ -190,8 +206,9 @@ func _play_archive_episode(ep: Dictionary) -> void:
 			break
 	_active_clip = ep
 	_shown_chat_indices.clear()
-	_player.play_clip(ch, cam, ep, 0.0, true, true)
+	_player.play_clip(ch, cam, ep, 0.0, true, true, {})
 	_active_tab = "chat"
+	_rebuild_subtabs()
 	_rebuild_tab()
 
 
@@ -201,10 +218,8 @@ func _return_to_live() -> void:
 
 func _on_clip_finished() -> void:
 	if _is_archive_mode:
-		show_toast("아카이브 재생이 끝났습니다. LIVE 방송으로 복귀합니다.", UiKit.CYAN)
-		_tune_current_live(true)
-	else:
-		_tune_current_live(false)
+		show_toast("다시보기 종료 · LIVE 방송으로 복귀합니다.", UiKit.CYAN)
+	_tune_current_live(true)
 
 
 func _on_player_tick(pos: float) -> void:
@@ -216,7 +231,7 @@ func _on_player_tick(pos: float) -> void:
 			continue
 		if pos >= float(chats[i].get("at", 0.0)):
 			_shown_chat_indices[i] = true
-			_append_chat_line(str(chats[i].get("user", "viewer")), str(chats[i].get("text", "")))
+			_append_chat_line(str(chats[i].get("user", "시청자")), str(chats[i].get("text", "")))
 
 
 func _rebuild_tab() -> void:
@@ -224,29 +239,38 @@ func _rebuild_tab() -> void:
 		c.queue_free()
 	_chat_list = null
 	var ch := ChannelManager.current_channel()
+	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 
 	if _active_tab == "chat":
-		var info := UiKit.label("AI 시뮬레이션 시청자 채팅 · 에피소드 재생 시 자동 표시됩니다.", 18, UiKit.TEXT_DIM)
-		_tab_content.add_child(info)
+		var hint := UiKit.label("AI 가상 시청자 채팅 · 에피소드 재생 시 타임코드에 맞춰 자동 표시됩니다.", 16, UiKit.TEXT_MUTE)
+		_tab_content.add_child(hint)
 		_chat_list = VBoxContainer.new()
 		_chat_list.add_theme_constant_override("separation", 6)
 		_tab_content.add_child(_chat_list)
 		if _active_clip.get("chat", []).is_empty():
-			_append_chat_line("SYSTEM", "현재 대기 루프 송출 중입니다. [오늘의 사건] 탭에서 주요 에피소드를 바로 재생해 보세요.")
+			_append_chat_line("편성 안내", "지금은 조용한 대기 루프 송출 중입니다. 영상을 좌우로 밀어 채널을 바꾸거나 [오늘의 사건]에서 주요 장면을 다시 볼 수 있습니다.")
 		else:
 			_shown_chat_indices.clear()
 	elif _active_tab == "timeline":
 		for ep in ch.get("schedule", []):
 			var status := ChannelManager.episode_status(ep)
-			var badge := "● ON AIR" if status == "on_air" else ("▶ 다시보기" if status == "past" else "⏱ 예정")
 			var card := PanelContainer.new()
+			card.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.CARD, accent if status == "on_air" else UiKit.BORDER, 14, 14, 12, 1))
 			var box := VBoxContainer.new()
 			box.add_theme_constant_override("separation", 6)
 			card.add_child(box)
-			box.add_child(UiKit.mono_label("%s  [%s]" % [ep.get("start_time", ""), badge], 19, UiKit.CYAN if status == "on_air" else UiKit.GOLD))
-			box.add_child(UiKit.label(str(ep.get("title", "")), 23, UiKit.TEXT))
-			box.add_child(UiKit.label(str(ep.get("desc", "")), 19, UiKit.TEXT_DIM))
-			var play_btn := UiKit.button("이 장면 바로 시청 (프로토타입 리플레이)", 48)
+
+			var top := HBoxContainer.new()
+			top.add_theme_constant_override("separation", 8)
+			box.add_child(top)
+			top.add_child(UiKit.mono_label(str(ep.get("start_time", "")), 18, accent))
+			var badge_bg := UiKit.LIVE if status == "on_air" else (UiKit.CARD_HI if status == "past" else Color("1c2638"))
+			var badge_txt := "● ON AIR" if status == "on_air" else ("다시보기" if status == "past" else "방송 예정")
+			top.add_child(UiKit.pill_badge(badge_txt, badge_bg, Color.WHITE, 13))
+
+			box.add_child(UiKit.label(str(ep.get("title", "")), 21, UiKit.TEXT))
+			box.add_child(UiKit.label(str(ep.get("desc", "")), 17, UiKit.TEXT_DIM))
+			var play_btn := UiKit.button("이 장면 시청", 44, accent if status == "on_air" else Color.TRANSPARENT)
 			var ep_copy: Dictionary = ep
 			play_btn.pressed.connect(func(): _play_archive_episode(ep_copy))
 			box.add_child(play_btn)
@@ -254,11 +278,20 @@ func _rebuild_tab() -> void:
 	elif _active_tab == "cast":
 		for member in ch.get("cast", []):
 			var card := PanelContainer.new()
-			var box := VBoxContainer.new()
-			box.add_theme_constant_override("separation", 4)
-			card.add_child(box)
-			box.add_child(UiKit.label("%s · %s" % [member.get("name", ""), member.get("role", "")], 22, UiKit.CYAN))
-			box.add_child(UiKit.label(str(member.get("note", "")), 19, UiKit.TEXT_DIM))
+			card.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.CARD, UiKit.BORDER, 14, 14, 12, 1))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 14)
+			card.add_child(row)
+
+			var mname := str(member.get("name", "?"))
+			row.add_child(UiKit.avatar_circle(mname.left(1), accent, 52))
+
+			var info := VBoxContainer.new()
+			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			info.add_theme_constant_override("separation", 3)
+			info.add_child(UiKit.label("%s  ·  %s" % [mname, member.get("role", "")], 19, UiKit.TEXT))
+			info.add_child(UiKit.label(str(member.get("note", "")), 16, UiKit.TEXT_DIM))
+			row.add_child(info)
 			_tab_content.add_child(card)
 
 
@@ -266,7 +299,7 @@ func _append_chat_line(user: String, text: String) -> void:
 	if _chat_list == null:
 		return
 	var row := PanelContainer.new()
-	row.add_theme_stylebox_override("panel", UiKit.panel_box(UiKit.EDGE, Color("101820"), 6, 10))
-	var l := UiKit.label("[%s]  %s" % [user, text], 20, UiKit.TEXT)
+	row.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.CARD, Color.TRANSPARENT, 10, 12, 8, 0))
+	var l := UiKit.label("%s   %s" % [user, text], 18, UiKit.TEXT)
 	row.add_child(l)
 	_chat_list.add_child(row)
