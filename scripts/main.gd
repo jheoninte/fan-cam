@@ -101,8 +101,9 @@ func _ready() -> void:
 	_update_plan_property()
 
 	go("watch")
-	if not Settings.disclaimer_seen:
-		_show_ai_fiction_disclaimer()
+	if not Settings.intro_seen:
+		var intro := IntroOverlay.new()
+		add_child(intro)
 
 
 func _process(_delta: float) -> void:

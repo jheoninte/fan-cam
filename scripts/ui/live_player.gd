@@ -550,6 +550,9 @@ func _process(delta: float) -> void:
 
 
 func _update_subtitle() -> void:
+	if not Settings.subtitles_on:
+		_subtitle_pill.visible = false
+		return
 	var subs: Array = _clip.get("subtitles", [])
 	if subs.is_empty():
 		_subtitle_pill.visible = false
