@@ -567,8 +567,12 @@ func _build_choice_card(parent: Control, ep: Dictionary, choice: Dictionary, acc
 	if not existing.is_empty():
 		var head := HBoxContainer.new()
 		head.add_theme_constant_override("separation", 8)
-		head.add_child(UiKit.pill_badge("✓ 단서 해금됨", UiKit.GOLD, Color("07090d"), 12))
-		head.add_child(UiKit.label(str(existing.get("title", "")), 16, UiKit.GOLD))
+		var done_badge := UiKit.pill_badge("✓ 단서 해금됨", UiKit.GOLD, Color("07090d"), 12)
+		done_badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+		head.add_child(done_badge)
+		var clue_title := UiKit.label(str(existing.get("title", "")), 16, UiKit.GOLD)
+		clue_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		head.add_child(clue_title)
 		box.add_child(head)
 		box.add_child(UiKit.label(str(existing.get("text", "")), 15, UiKit.TEXT))
 		var reopen_btn := UiKit.button("다른 시점도 확인하기", 40, Color.TRANSPARENT)
