@@ -13,70 +13,121 @@ func _ready() -> void:
 	margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	margin.add_theme_constant_override("margin_left", 16)
 	margin.add_theme_constant_override("margin_right", 16)
-	margin.add_theme_constant_override("margin_top", 14)
-	margin.add_theme_constant_override("margin_bottom", 24)
+	margin.add_theme_constant_override("margin_top", 16)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	scroll.add_child(margin)
 
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	list.add_theme_constant_override("separation", 12)
+	list.add_theme_constant_override("separation", 14)
 	margin.add_child(list)
 
-	list.add_child(UiKit.label("구독 · 설정", 26, UiKit.TEXT))
-	list.add_child(UiKit.label("이용권 상태", 18, UiKit.TEXT_DIM))
+	# Header
+	var header := VBoxContainer.new()
+	header.add_theme_constant_override("separation", 2)
+	header.add_child(UiKit.mono_label("ACCOUNT · PREFERENCES", 12, UiKit.CYAN))
+	header.add_child(UiKit.label("구독 · 설정", 28, UiKit.TEXT))
+	list.add_child(header)
+
+	# Compact top status hero card
+	list.add_child(_build_status_hero())
+
+	# Subscription section
+	var sub_head := UiKit.label("이용권 상태", 16, UiKit.TEXT_DIM)
+	list.add_child(sub_head)
+
+	var plans_box := VBoxContainer.new()
+	plans_box.add_theme_constant_override("separation", 10)
+	list.add_child(plans_box)
 
 	for p in ChannelManager.products:
 		var pid := str(p.get("id", ""))
 		var owned := Store.is_owned(pid)
+		var is_paid := (pid != "free")
+		var is_recommended := (pid == "sub_all")
+		var border_col := UiKit.GOLD if (owned and is_paid) else (Color(UiKit.GOLD, 0.55) if is_recommended else UiKit.BORDER)
+		var bg_col := Color("1a1813") if (owned and is_paid) else UiKit.CARD
 		var card := PanelContainer.new()
-		card.add_theme_stylebox_override("panel",
-			UiKit.style_box(UiKit.CARD, UiKit.GOLD if (owned and pid != "free") else UiKit.BORDER, 14, 14, 12, 1))
+		card.add_theme_stylebox_override("panel", UiKit.elevated_box(bg_col, border_col, 16, 16, 14, 1, 8))
+
 		var row := HBoxContainer.new()
 		row.add_theme_constant_override("separation", 12)
 		card.add_child(row)
 
 		var info := VBoxContainer.new()
 		info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		info.add_theme_constant_override("separation", 3)
-		info.add_child(UiKit.label("%s  ·  %s" % [p.get("name", ""), Store.price_label(p)], 19, UiKit.GOLD if pid != "free" else UiKit.CYAN))
-		info.add_child(UiKit.label(str(p.get("desc", "")), 15, UiKit.TEXT_DIM))
+		info.add_theme_constant_override("separation", 5)
+
+		var title_row := HBoxContainer.new()
+		title_row.add_theme_constant_override("separation", 6)
+		title_row.add_child(UiKit.label(str(p.get("name", "")), 19, UiKit.GOLD if is_paid else UiKit.CYAN, false))
+		if owned and is_paid:
+			title_row.add_child(UiKit.pill_badge("이용중", UiKit.GOLD, Color("07090d"), 11))
+		elif is_recommended:
+			title_row.add_child(UiKit.pill_badge("추천", Color(UiKit.GOLD, 0.22), UiKit.GOLD, 11))
+		info.add_child(title_row)
+
+		info.add_child(UiKit.mono_label(Store.price_label(p), 15, UiKit.TEXT if is_paid else UiKit.CYAN))
+		info.add_child(UiKit.label(str(p.get("desc", "")), 14, UiKit.TEXT_DIM))
 		row.add_child(info)
 
-		if pid != "free":
-			var btn := UiKit.button("이용중" if owned else "선택", 44, UiKit.GOLD if not owned else Color.TRANSPARENT)
-			btn.custom_minimum_size.x = 96
+		if is_paid:
+			var btn := UiKit.button("이용중" if owned else "선택", 42, UiKit.GOLD if not owned else Color.TRANSPARENT)
+			btn.custom_minimum_size.x = 92
+			btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			btn.disabled = owned
 			btn.pressed.connect(func(): Store.buy(pid))
 			row.add_child(btn)
-		list.add_child(card)
+		plans_box.add_child(card)
 
-	var restore_btn := UiKit.button("구매 복원 (Restore Purchases)", 48)
+	var restore_btn := UiKit.button("구매 복원 (Restore Purchases)", 46)
 	restore_btn.pressed.connect(func():
 		show_toast("구매 복원을 요청했습니다.", UiKit.CYAN)
 		Store.restore()
 	)
 	list.add_child(restore_btn)
 
-	list.add_child(UiKit.label("앱 설정", 18, UiKit.TEXT_DIM))
-	var mute_btn := UiKit.button("영상 소리: " + ("꺼짐" if Settings.muted else "켜짐"), 48)
-	mute_btn.pressed.connect(func():
-		Settings.muted = not Settings.muted
-		Settings.save()
-		mute_btn.text = "영상 소리: " + ("꺼짐" if Settings.muted else "켜짐")
-	)
-	list.add_child(mute_btn)
+	# Grouped iOS-style settings section
+	list.add_child(UiKit.label("앱 설정", 16, UiKit.TEXT_DIM))
 
-	var hapt_btn := UiKit.button("진동(햅틱): " + ("켜짐" if Settings.haptics_on else "꺼짐"), 48)
-	hapt_btn.pressed.connect(func():
-		Settings.haptics_on = not Settings.haptics_on
-		Settings.save()
-		hapt_btn.text = "진동(햅틱): " + ("켜짐" if Settings.haptics_on else "꺼짐")
-	)
-	list.add_child(hapt_btn)
+	var settings_group := PanelContainer.new()
+	settings_group.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.CARD, UiKit.BORDER, 16, 16, 6, 1, 8))
+	var settings_list := VBoxContainer.new()
+	settings_list.add_theme_constant_override("separation", 0)
+	settings_group.add_child(settings_list)
 
+	settings_list.add_child(_build_toggle_row(
+		"영상 소리",
+		"관찰 카메라 현장음 및 음성 재생",
+		not Settings.muted,
+		func(next_on: bool):
+			Settings.muted = not next_on
+			Settings.save()
+	))
+
+	var divider := ColorRect.new()
+	divider.custom_minimum_size = Vector2(0, 1)
+	divider.color = Color(UiKit.BORDER, 0.8)
+	settings_list.add_child(divider)
+
+	settings_list.add_child(_build_toggle_row(
+		"진동 (햅틱)",
+		"채널 전환 · 단서 해금 시 진동 피드백",
+		Settings.haptics_on,
+		func(next_on: bool):
+			Settings.haptics_on = next_on
+			Settings.save()
+	))
+	list.add_child(settings_group)
+
+	# Disclaimer card
 	var notice := PanelContainer.new()
-	notice.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.SURFACE, UiKit.BORDER, 14, 14, 12, 1))
-	notice.add_child(UiKit.label(str(ChannelManager.manifest.get("disclaimer", "")), 15, UiKit.TEXT_DIM))
+	notice.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.SURFACE, UiKit.BORDER, 16, 16, 14, 1, 6))
+	var notice_box := VBoxContainer.new()
+	notice_box.add_theme_constant_override("separation", 6)
+	notice_box.add_child(UiKit.mono_label("AI FICTION NOTICE", 11, UiKit.TEXT_MUTE))
+	notice_box.add_child(UiKit.label(str(ChannelManager.manifest.get("disclaimer", "")), 14, UiKit.TEXT_DIM))
+	notice.add_child(notice_box)
 	list.add_child(notice)
 
 	if OS.is_debug_build():
@@ -87,3 +138,108 @@ func _ready() -> void:
 			navigate.emit("account")
 		)
 		list.add_child(reset_btn)
+
+
+func _build_status_hero() -> Control:
+	var has_paid := false
+	for p in ChannelManager.products:
+		var pid := str(p.get("id", ""))
+		if pid != "free" and Store.is_owned(pid):
+			has_paid = true
+			break
+
+	var total_eps := 0
+	for ch in ChannelManager.channels:
+		total_eps += ch.get("schedule", []).size()
+
+	var accent := UiKit.GOLD if has_paid else UiKit.CYAN
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiKit.elevated_box(Color("111724"), Color(accent, 0.45), 18, 16, 14, 1, 10))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 10)
+	card.add_child(box)
+
+	var top := HBoxContainer.new()
+	top.add_theme_constant_override("separation", 8)
+	top.add_child(UiKit.pill_badge("구독 이용 중" if has_paid else "무료 시청 중", accent, Color("07090d"), 12))
+	var ver_txt := ("CDN " + RemoteContent.remote_version) if RemoteContent.remote_version != "" else "기본 번들"
+	var ver_lbl := UiKit.mono_label(ver_txt, 13, UiKit.TEXT_DIM)
+	ver_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	ver_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	top.add_child(ver_lbl)
+	box.add_child(top)
+
+	var stats := HBoxContainer.new()
+	stats.add_theme_constant_override("separation", 10)
+	stats.add_child(_build_stat_pill("채널", "%d개" % ChannelManager.channels.size(), UiKit.TEXT))
+	stats.add_child(_build_stat_pill("에피소드", "%d편" % total_eps, accent))
+	stats.add_child(_build_stat_pill("음향", "ON" if not Settings.muted else "OFF", UiKit.SUCCESS if not Settings.muted else UiKit.TEXT_MUTE))
+	box.add_child(stats)
+	return card
+
+
+func _build_stat_pill(title: String, val: String, val_color: Color) -> Control:
+	var p := PanelContainer.new()
+	p.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	p.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.SURFACE, UiKit.BORDER, 12, 10, 8, 1))
+	var v := VBoxContainer.new()
+	v.add_theme_constant_override("separation", 2)
+	v.add_child(UiKit.label(title, 12, UiKit.TEXT_MUTE, false))
+	v.add_child(UiKit.mono_label(val, 17, val_color))
+	p.add_child(v)
+	return p
+
+
+func _build_toggle_row(title: String, subtitle: String, initial_on: bool, on_toggle: Callable) -> Control:
+	var state := {"on": initial_on}
+	var btn := Button.new()
+	btn.custom_minimum_size = Vector2(0, 62)
+	var empty_sb := UiKit.style_box(Color.TRANSPARENT, Color.TRANSPARENT, 10, 4, 10, 0)
+	btn.add_theme_stylebox_override("normal", empty_sb)
+	btn.add_theme_stylebox_override("hover", UiKit.style_box(Color(UiKit.CARD_HI, 0.35), Color.TRANSPARENT, 10, 4, 10, 0))
+	btn.add_theme_stylebox_override("pressed", UiKit.style_box(Color(UiKit.CARD_HI, 0.6), Color.TRANSPARENT, 10, 4, 10, 0))
+	btn.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	UiKit.attach_press_fx(btn, 0.985)
+
+	var row := HBoxContainer.new()
+	row.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	row.add_theme_constant_override("separation", 12)
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	btn.add_child(row)
+
+	var txt := VBoxContainer.new()
+	txt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	txt.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	txt.add_theme_constant_override("separation", 2)
+	txt.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	txt.add_child(UiKit.label(title, 18, UiKit.TEXT, false))
+	txt.add_child(UiKit.label(subtitle, 13, UiKit.TEXT_DIM, false))
+	row.add_child(txt)
+
+	var badge := PanelContainer.new()
+	badge.custom_minimum_size = Vector2(62, 30)
+	badge.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var badge_lbl := UiKit.mono_label("", 13, Color.WHITE)
+	badge_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	badge_lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	badge.add_child(badge_lbl)
+	row.add_child(badge)
+
+	var apply_visual := func(is_on: bool):
+		badge.add_theme_stylebox_override(
+			"panel",
+			UiKit.style_box(UiKit.SUCCESS if is_on else UiKit.CARD_HI, Color.TRANSPARENT if is_on else UiKit.BORDER_HI, 999, 10, 4, 1)
+		)
+		badge_lbl.text = "ON" if is_on else "OFF"
+		badge_lbl.add_theme_color_override("font_color", Color("07090d") if is_on else UiKit.TEXT_DIM)
+
+	apply_visual.call(initial_on)
+	btn.pressed.connect(func():
+		Sfx.play("click")
+		Haptics.play("tap")
+		state["on"] = not bool(state["on"])
+		apply_visual.call(bool(state["on"]))
+		on_toggle.call(bool(state["on"]))
+	)
+	return btn
