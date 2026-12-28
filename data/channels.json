@@ -830,7 +830,8 @@
             "title": "호텔 로비 대기 화면",
             "desc": "은은한 재즈와 샹들리에 불빛 아래 체크인 카운터가 조용히 빛난다.",
             "duration": 20.0,
-            "video": "res://assets/video/ch02/ambient_a.ogv"
+            "video": "res://assets/video/ch02/ambient_a.ogv",
+            "still": "res://assets/stills/ch02/h_ep01_checkin.jpg"
           }
         }
       ],
@@ -924,19 +925,60 @@
           "cam_id": "cam_a",
           "start_time": "22:00",
           "title": "가짜 이름으로 체크인한 손님",
-          "desc": "비에 젖은 트렌치코트 차림의 손님이 가죽 가방 하나만 들고 로비에 들어선다.",
-          "duration": 35.0,
+          "desc": "현금으로 7박을 연장한 402호 투숙객. 아오이는 엘리베이터 CCTV 사각 시간에 맞춰 은색 가방을 올려주기로 한다.",
+          "duration": 24.5,
           "video": "res://assets/video/ch02/ep01.ogv",
           "chat": [
             {
-              "at": 3.0,
-              "user": "hotel_noir",
-              "text": "컨시어지 눈빛이 바로 알아챈 것 같은데"
+              "at": 2.0,
+              "user": "hotel_watcher",
+              "text": "아오이 눈빛이랑 금색 열쇠 핀 포스 미쳤다"
             },
             {
-              "at": 14.0,
-              "user": "guest402",
-              "text": "저 가방 CH.01에서 본 거랑 똑같지 않아?"
+              "at": 9.5,
+              "user": "suite402",
+              "text": "은색 가방 안에 흑백 사진 뭉치 들어 있다는 게 소름"
+            },
+            {
+              "at": 17.0,
+              "user": "tokyo_noir",
+              "text": "CH.01 미나 상사랑도 이 호텔 4층에서 마주치는 거 아니야?"
+            }
+          ],
+          "still": "res://assets/stills/ch02/h_ep01_checkin.jpg",
+          "audio": "res://assets/audio/voice/ch02_h_ep01_checkin.wav",
+          "stills": [
+            {
+              "path": "res://assets/stills/ch02/h_ep01_checkin.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch02/aoi.jpg",
+              "at": 8.5,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/cast/ch02/guest402.jpg",
+              "at": 16.0,
+              "zoom": 1.1
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "아오이",
+              "text": "402호, 이번에도 현금으로 7박 연장 맞으시죠? 지난번 이름으로 기록은 비워 두겠습니다."
+            },
+            {
+              "at": 9.0,
+              "speaker": "402호",
+              "text": "고맙군. 다만 이번 주에 이 층으로 올라오는 손님 이름은... 따로 적어 둬."
+            },
+            {
+              "at": 16.5,
+              "speaker": "아오이",
+              "text": "알겠습니다. 은색 가방은 엘리베이터 사각 시간에 맞춰 올려두겠습니다."
             }
           ]
         }
@@ -960,7 +1002,8 @@
             "title": "해변 테라스 대기 화면",
             "desc": "파도 소리와 함께 모닥불 자리가 잔잔하게 흔들린다.",
             "duration": 20.0,
-            "video": "res://assets/video/ch03/ambient_a.ogv"
+            "video": "res://assets/video/ch03/ambient_a.ogv",
+            "still": "res://assets/stills/ch03/i_ep01_date.jpg"
           }
         }
       ],
@@ -1046,14 +1089,60 @@
           "cam_id": "cam_a",
           "start_time": "20:00",
           "title": "노을 아래 비밀 데이트 지목",
-          "desc": "테라스에 모인 출연진 앞에서 리나가 예상 밖의 이름을 부른다.",
-          "duration": 40.0,
+          "desc": "인피니티 풀 노을 앞, 리나가 카이에게 30분짜리 무카메라 비밀 데이트권 봉투를 내밀며 도발한다.",
+          "duration": 30.0,
           "video": "res://assets/video/ch03/ep01.ogv",
           "chat": [
             {
-              "at": 4.0,
-              "user": "island_pick",
-              "text": "와 반전 미쳤다 카이가 아니라고??"
+              "at": 2.0,
+              "user": "sunset_cam",
+              "text": "이 둘 텐션 장난 아니다 진짜 연애 리얼리티 같아"
+            },
+            {
+              "at": 11.0,
+              "user": "island_fan",
+              "text": "카이 대사 치는 거 완전 선수네ㅋㅋ"
+            },
+            {
+              "at": 21.0,
+              "user": "rina_queen",
+              "text": "리나 봉투에 진짜 다른 이름 적은 거 아냐??"
+            }
+          ],
+          "still": "res://assets/stills/ch03/i_ep01_date.jpg",
+          "audio": "res://assets/audio/voice/ch03_i_ep01_date.wav",
+          "stills": [
+            {
+              "path": "res://assets/stills/ch03/i_ep01_date.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch03/rina.jpg",
+              "at": 10.0,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/cast/ch03/kai.jpg",
+              "at": 19.5,
+              "zoom": 1.1
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "리나",
+              "text": "30분짜리 무카메라 비밀 데이트권이야. 카이, 너라면 누구 이름을 적을 것 같아?"
+            },
+            {
+              "at": 10.5,
+              "speaker": "카이",
+              "text": "글쎄... 카메라 꺼지면 제일 먼저 보고 싶은 사람은 지금 내 앞에 있는 사람 같은데."
+            },
+            {
+              "at": 20.5,
+              "speaker": "리나",
+              "text": "말은 참 잘하네. 근데 이 봉투 안에 적힌 이름이... 정말 너일까?"
             }
           ]
         }
@@ -1077,7 +1166,8 @@
             "title": "3층 복도 대기 화면",
             "desc": "센서등이 꺼진 조용한 아파트 복도. 301호 문틈으로 불빛이 새어 나온다.",
             "duration": 20.0,
-            "video": "res://assets/video/ch04/ambient_a.ogv"
+            "video": "res://assets/video/ch04/ambient_a.ogv",
+            "still": "res://assets/stills/ch04/a_ep01_parcel.jpg"
           }
         }
       ],
@@ -1126,14 +1216,55 @@
           "cam_id": "cam_a",
           "start_time": "22:30",
           "title": "잘못 배달된 301호 택배",
-          "desc": "복도 끝에서 누군가 문 앞 상자를 바꿔치기한다.",
-          "duration": 35.0,
+          "desc": "밤 10시 15분, 302호 부부가 잘못 배달된 301호 상자를 몰래 열어보며 불안에 떤다.",
+          "duration": 24.0,
           "video": "res://assets/video/ch04/ep01.ogv",
           "chat": [
             {
-              "at": 5.0,
-              "user": "apt301",
-              "text": "CCTV 301호 팬이라면 소름 돋는 구도네 ㅋㅋ"
+              "at": 2.0,
+              "user": "corridor_3f",
+              "text": "와 여기 진짜 복도 CCTV 톤 리얼하다"
+            },
+            {
+              "at": 8.0,
+              "user": "box_mystery",
+              "text": "똑같은 테이프면 301호랑 302호가 같은 데서 받는 거야?!"
+            },
+            {
+              "at": 16.0,
+              "user": "late_watch",
+              "text": "부부 아니라 공범이라더니 분위기 진짜 서늘해"
+            }
+          ],
+          "still": "res://assets/stills/ch04/a_ep01_parcel.jpg",
+          "audio": "res://assets/audio/voice/ch04_a_ep01_parcel.wav",
+          "stills": [
+            {
+              "path": "res://assets/stills/ch04/a_ep01_parcel.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch04/couple302.jpg",
+              "at": 12.0,
+              "zoom": 1.1
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "아내",
+              "text": "여보... 이거 301호로 잘못 온 상자인데, 왜 열어 봤어?"
+            },
+            {
+              "at": 6.5,
+              "speaker": "남편",
+              "text": "조용히 해. 안에 주소가 없어. 우리한테 보내던 거랑 똑같은 테이프야."
+            },
+            {
+              "at": 15.5,
+              "speaker": "아내",
+              "text": "다음 주면 이 집 비워야 한다더니... 설마 이웃이 눈치챈 건 아니겠지?"
             }
           ]
         }
@@ -1157,7 +1288,8 @@
             "title": "VIP 라운지 대기 화면",
             "desc": "보랏빛 네온과 낮은 베이스 비트 사이로 바 카운터가 비친다.",
             "duration": 20.0,
-            "video": "res://assets/video/ch05/ambient_a.ogv"
+            "video": "res://assets/video/ch05/ambient_a.ogv",
+            "still": "res://assets/stills/ch05/n_ep01_vip.jpg"
           }
         }
       ],
@@ -1251,14 +1383,60 @@
           "cam_id": "cam_a",
           "start_time": "23:30",
           "title": "VIP 테이블의 거래",
-          "desc": "렌이 칵테일을 서빙하며 레오나에게 작은 USB를 넘긴다.",
-          "duration": 40.0,
+          "desc": "새벽 1시, 레오나가 검은색 VIP 키를 밀어 건네며 렌이 숨긴 'CH.01 여자'의 이름을 캐묻는다.",
+          "duration": 24.0,
           "video": "res://assets/video/ch05/ep01.ogv",
           "chat": [
             {
-              "at": 4.0,
-              "user": "neon_tokyo",
-              "text": "CH.01에서 하루가 준 봉투가 이거였어?!"
+              "at": 2.0,
+              "user": "vip_lounge",
+              "text": "레오나 포스 미쳤다... 진짜 밤의 여왕 그 자체"
+            },
+            {
+              "at": 9.0,
+              "user": "ch01_crossover",
+              "text": "3층 VIP 룸 들어간 CH.01 여자 유이인가 미나인가 소라인가?!"
+            },
+            {
+              "at": 16.0,
+              "user": "club_ren",
+              "text": "렌이랑 레오나 투샷 분위기 영화 스틸컷이네"
+            }
+          ],
+          "still": "res://assets/stills/ch05/n_ep01_vip.jpg",
+          "audio": "res://assets/audio/voice/ch05_n_ep01_vip.wav",
+          "stills": [
+            {
+              "path": "res://assets/stills/ch05/n_ep01_vip.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch05/reona.jpg",
+              "at": 8.5,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/cast/ch01/ren_vip.jpg",
+              "at": 16.0,
+              "zoom": 1.1
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "레오나",
+              "text": "렌. 어젯밤 3층 VIP 룸에 들어온 여자, 네가 아는 사람이지?"
+            },
+            {
+              "at": 8.0,
+              "speaker": "렌",
+              "text": "글쎄요, 손님 얼굴은 첫 잔만 기억하기로 했잖습니까."
+            },
+            {
+              "at": 14.0,
+              "speaker": "레오나",
+              "text": "검은 키는 하루에 세 장뿐이야. 계속 숨긴다면... 다음엔 내가 직접 그 셰어하우스로 가 볼게."
             }
           ]
         }
