@@ -84,6 +84,45 @@ static func elevated_box(bg: Color, border: Color = BORDER, radius: int = 18, pa
 	return sb
 
 
+static func sheet_box(bg: Color, border: Color = BORDER_HI, top_radius: int = 26, pad_x: int = 20, pad_top: int = 12, pad_bottom: int = 20, bw: int = 1) -> StyleBoxFlat:
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = bg
+	sb.border_color = border
+	sb.border_width_top = bw if border.a > 0.0 else 0
+	sb.border_width_left = bw if border.a > 0.0 else 0
+	sb.border_width_right = bw if border.a > 0.0 else 0
+	sb.border_width_bottom = 0
+	sb.corner_radius_top_left = top_radius
+	sb.corner_radius_top_right = top_radius
+	sb.corner_radius_bottom_left = 0
+	sb.corner_radius_bottom_right = 0
+	sb.content_margin_left = pad_x
+	sb.content_margin_right = pad_x
+	sb.content_margin_top = pad_top
+	sb.content_margin_bottom = pad_bottom
+	sb.shadow_color = Color(0, 0, 0, 0.55)
+	sb.shadow_size = 24
+	sb.shadow_offset = Vector2(0, -6)
+	sb.anti_aliasing = true
+	return sb
+
+
+static func grab_handle(width: float = 46.0, height: float = 5.0) -> Control:
+	var wrap := CenterContainer.new()
+	wrap.custom_minimum_size = Vector2(0, 20)
+	wrap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var bar := Panel.new()
+	bar.custom_minimum_size = Vector2(width, height)
+	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(TEXT_DIM, 0.48)
+	sb.set_corner_radius_all(999)
+	sb.anti_aliasing = true
+	bar.add_theme_stylebox_override("panel", sb)
+	wrap.add_child(bar)
+	return wrap
+
+
 static func panel_box(edge: Color = BORDER, bg: Color = CARD, radius: int = 16, pad: int = 14) -> StyleBoxFlat:
 	return elevated_box(bg, edge, radius, pad, pad, 1, 8)
 
