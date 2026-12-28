@@ -613,7 +613,50 @@
               "text": "방심한 순간이... 역시 제일 솔직하게 찍힌다니까. 표정이 생각보다 더 재밌네, 유이."
             }
           ],
-          "audio": "res://assets/audio/voice/ch01_ep03_bouquet.wav"
+          "audio": "res://assets/audio/voice/ch01_ep03_bouquet.wav",
+          "choice": {
+            "prompt": "이 순간, 어느 쪽 카메라 시점을 더 가까이 관찰할까요?",
+            "options": [
+              {
+                "id": "yui_envelope",
+                "label": "유이 손에 든 크림색 봉투 확대",
+                "target_cast": "유이",
+                "clue_id": "ch01_ep03_yui_env",
+                "clue_title": "봉투 안의 CH.05 예약 명함",
+                "clue_text": "크림색 봉투 안에는 현금과 함께 CH.05 회원제 라운지 VIP 초대장이 접혀 들어 있었다. 발신인 자리는 빈칸이었다.",
+                "focus_still": "res://assets/cast/ch01/yui_night.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "eagle_eye",
+                    "text": "봉투 안에 CH.05 초대장 들어 있었네..."
+                  },
+                  {
+                    "user": "yui_fan",
+                    "text": "유이 바에서 일하다 VIP랑 얽힌 건가 봐"
+                  }
+                ]
+              },
+              {
+                "id": "haru_shutter",
+                "label": "복도 끝 하루의 카메라 확인",
+                "target_cast": "하루",
+                "clue_id": "ch01_ep03_haru_cam",
+                "clue_title": "암실 건조 줄의 미공개 필름",
+                "clue_text": "하루의 필름에는 유이가 밤늦게 현관에 들어오던 지난주 장면이 여러 장 연속으로 찍혀 있었다. 유이는 전혀 모르고 있다.",
+                "focus_still": "res://assets/cast/ch01/haru_darkroom.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "goosebumps",
+                    "text": "지난주부터 계속 몰래 찍고 있었다고??"
+                  },
+                  {
+                    "user": "noir_cam",
+                    "text": "하루 암실 열리면 진짜 큰일 나겠다"
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "ep04",
@@ -747,7 +790,50 @@
               "text": "어젯밤 3층 복도에서 네 필름 냄새가 났거든. 다음엔 경고로 안 끝나."
             }
           ],
-          "audio": "res://assets/audio/voice/ch01_ep05_warning.wav"
+          "audio": "res://assets/audio/voice/ch01_ep05_warning.wav",
+          "choice": {
+            "prompt": "자정의 대치, 누구의 비밀을 먼저 따라갈까요?",
+            "options": [
+              {
+                "id": "ren_masterkey",
+                "label": "렌의 주머니 속 VIP 키 확인",
+                "target_cast": "렌",
+                "clue_id": "ch01_ep05_ren_key",
+                "clue_title": "3층 VIP 룸 출입 기록",
+                "clue_text": "렌이 쥔 검은 키카드에는 어젯밤 01:40 재입실 기록이 남아 있었다. 동행자 이름은 지워져 있었다.",
+                "focus_still": "res://assets/cast/ch01/ren_vip.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "ren_watch",
+                    "text": "새벽 1시 40분에 누가 같이 들어간 거지?!"
+                  },
+                  {
+                    "user": "ch05_insider",
+                    "text": "CH.05 레오나도 이 기록 알고 있을 것 같아"
+                  }
+                ]
+              },
+              {
+                "id": "haru_negatives",
+                "label": "하루가 들고 있던 필름 추적",
+                "target_cast": "하루",
+                "clue_id": "ch01_ep05_haru_neg",
+                "clue_title": "CH.05 복도에서 찍힌 실루엣",
+                "clue_text": "하루의 암실에 걸린 흑백 필름 한 컷에, 검은 실크 블라우스를 입은 여성의 뒷모습이 희미하게 담겨 있었다.",
+                "focus_still": "res://assets/cast/ch01/haru_darkroom.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "detective_m",
+                    "text": "저 뒷모습 유이 아니면 미나인데?!"
+                  },
+                  {
+                    "user": "midnight_owl",
+                    "text": "렌이 경고할 만했네..."
+                  }
+                ]
+              }
+            ]
+          }
         },
         {
           "id": "ep06",
@@ -808,7 +894,50 @@
               "text": "와 미나 통화까지 다 로그에 남고 있는 거야?? 소름"
             }
           ],
-          "audio": "res://assets/audio/voice/ch01_ep06_call.wav"
+          "audio": "res://assets/audio/voice/ch01_ep06_call.wav",
+          "choice": {
+            "prompt": "새벽 2시 15분, 어느 화면을 먼저 확인할까요?",
+            "options": [
+              {
+                "id": "mina_phone",
+                "label": "미나의 통화 상대 추적",
+                "target_cast": "미나",
+                "clue_id": "ch01_ep06_mina_log",
+                "clue_title": "호텔 4층 스위트룸 문자",
+                "clue_text": "미나의 액정에는 발신자 이름 대신 '팀장님(회사)'으로 저장된 번호에서 온 호텔 4층 예약 메시지가 남아 있었다.",
+                "focus_still": "res://assets/cast/ch01/mina_affair.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "office_drama",
+                    "text": "호텔 4층이면 CH.02 402호 옆방 아니야??"
+                  },
+                  {
+                    "user": "mina_secret",
+                    "text": "이 정도면 진짜 아슬아슬하다..."
+                  }
+                ]
+              },
+              {
+                "id": "kenji_screen",
+                "label": "켄지의 켜진 노트북 확대",
+                "target_cast": "켄지",
+                "clue_id": "ch01_ep06_kenji_log",
+                "clue_title": "6명 전원 와이파이 감시 로그",
+                "clue_text": "켄지의 화면에는 셰어하우스 6명 전원의 심야 통화·접속 시각이 타임라인으로 기록되어 있었다. 유이 항목만 별도 잠금 처리돼 있다.",
+                "focus_still": "res://assets/cast/ch01/kenji_hacker.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "hacker_vibe",
+                    "text": "유이 기록만 따로 잠궈 둔 이유 뭐야 소름 돋아"
+                  },
+                  {
+                    "user": "kenji_x",
+                    "text": "켄지 진짜 정체가 뭐길래 이 집을 보고 있지"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },

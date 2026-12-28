@@ -304,6 +304,9 @@ func _rebuild_tab() -> void:
 	if _active_tab == "chat":
 		var hint := UiKit.label("AI 가상 시청자 채팅 · [출연진 도감]에서 인물 사진과 비밀을 먼저 확인해 보세요.", 15, UiKit.TEXT_MUTE)
 		_tab_content.add_child(hint)
+		var choice: Dictionary = _active_clip.get("choice", {})
+		if not choice.is_empty():
+			_build_choice_card(_tab_content, _active_clip, choice, accent)
 		_chat_list = VBoxContainer.new()
 		_chat_list.add_theme_constant_override("separation", 6)
 		_tab_content.add_child(_chat_list)
@@ -327,6 +330,10 @@ func _rebuild_tab() -> void:
 			var badge_bg := UiKit.LIVE if status == "on_air" else (UiKit.CARD_HI if status == "past" else Color("1c2638"))
 			var badge_txt := "● ON AIR" if status == "on_air" else ("다시보기" if status == "past" else "방송 예정")
 			top.add_child(UiKit.pill_badge(badge_txt, badge_bg, Color.WHITE, 13))
+			if not ChannelManager.clue_for_episode(str(ep.get("id", ""))).is_empty():
+				top.add_child(UiKit.pill_badge("단서 해금", UiKit.GOLD, Color("07090d"), 12))
+			elif not ep.get("choice", {}).is_empty():
+				top.add_child(UiKit.pill_badge("관찰 선택", Color(accent, 0.22), accent.lightened(0.2), 12))
 
 			box.add_child(UiKit.label(str(ep.get("title", "")), 21, UiKit.TEXT))
 			box.add_child(UiKit.label(str(ep.get("desc", "")), 17, UiKit.TEXT_DIM))
@@ -369,7 +376,11 @@ func _rebuild_tab() -> void:
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			info.add_theme_constant_override("separation", 4)
 			var mname := str(member.get("name", "?"))
-			info.add_child(UiKit.label("%s  ·  %s" % [mname, member.get("role", "")], 19, UiKit.TEXT))
+			var clue_cnt := ChannelManager.clues_for_cast(mname).size()
+			var title_line := "%s  ·  %s" % [mname, member.get("role", "")]
+			if clue_cnt > 0:
+				title_line += "  [단서 %d]" % clue_cnt
+			info.add_child(UiKit.label(title_line, 19, UiKit.TEXT))
 			info.add_child(UiKit.label("현재: %s (%s)" % [member.get("location", "외출"), member.get("status", "")], 15, accent if cam_id != "" else UiKit.GOLD))
 			info.add_child(UiKit.label(str(member.get("note", "")), 15, UiKit.TEXT_DIM))
 			var open_btn := UiKit.button("프로필 · 갤러리 보기", 38, Color.TRANSPARENT)
@@ -387,3 +398,67 @@ func _append_chat_line(user: String, text: String) -> void:
 	var l := UiKit.label("%s   %s" % [user, text], 18, UiKit.TEXT)
 	row.add_child(l)
 	_chat_list.add_child(row)
+
+
+func _build_choice_card(parent: Control, ep: Dictionary, choice: Dictionary, accent: Color) -> void:
+	var ep_id := str(ep.get("id", ""))
+	var existing := ChannelManager.clue_for_episode(ep_id)
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", UiKit.style_box(Color("1b1610"), UiKit.GOLD, 14, 14, 12, 1))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	card.add_child(box)
+
+	if not existing.is_empty():
+		box.add_child(UiKit.label("✓ 비밀 단서 해금됨 · %s" % str(existing.get("title", "")), 16, UiKit.GOLD))
+		box.add_child(UiKit.label(str(existing.get("text", "")), 15, UiKit.TEXT))
+		var reopen_btn := UiKit.button("다른 시점도 확인하기", 38, Color.TRANSPARENT)
+		reopen_btn.pressed.connect(func():
+			for opt in choice.get("options", []):
+				if str(opt.get("clue_id", "")) != str(existing.get("clue_id", "")):
+					_apply_observation_choice(ep, opt)
+					break
+		)
+		box.add_child(reopen_btn)
+	else:
+		box.add_child(UiKit.label("다음 관찰 선택", 15, UiKit.GOLD))
+		box.add_child(UiKit.label(str(choice.get("prompt", "어느 쪽을 더 가까이 관찰할까요?")), 17, UiKit.TEXT))
+		for opt in choice.get("options", []):
+			var opt_copy: Dictionary = opt
+			var b := UiKit.button("▸ " + str(opt.get("label", "")), 42, accent)
+			b.pressed.connect(func(): _apply_observation_choice(ep, opt_copy))
+			box.add_child(b)
+	parent.add_child(card)
+
+
+func _apply_observation_choice(ep: Dictionary, opt: Dictionary) -> void:
+	Sfx.play("switch")
+	var clue_id := str(opt.get("clue_id", ""))
+	var clue_info := {
+		"clue_id": clue_id,
+		"ep_id": str(ep.get("id", "")),
+		"choice_id": str(opt.get("id", "")),
+		"target_cast": str(opt.get("target_cast", "")),
+		"title": str(opt.get("clue_title", "")),
+		"text": str(opt.get("clue_text", "")),
+		"image": str(opt.get("focus_still", "")),
+	}
+	ChannelManager.unlock_clue(clue_id, clue_info)
+
+	var focus_still := str(opt.get("focus_still", ""))
+	if focus_still != "" and ResourceLoader.exists(focus_still):
+		var focus_clip := ep.duplicate(true)
+		focus_clip["still"] = focus_still
+		focus_clip["stills"] = [{"path": focus_still, "at": 0.0, "zoom": 1.12}]
+		focus_clip["audio"] = ""
+		focus_clip["duration"] = 14.0
+		focus_clip["subtitles"] = [{"at": 0.2, "end": 12.0, "text": str(opt.get("clue_text", ""))}]
+		_active_clip = focus_clip
+		var ch := ChannelManager.current_channel()
+		var cam := ChannelManager.current_camera()
+		_player.play_clip(ch, cam, focus_clip, 0.0, true, true, {})
+
+	_rebuild_tab()
+	for r in opt.get("chat_reactions", []):
+		_append_chat_line(str(r.get("user", "시청자")), str(r.get("text", "")))
+	show_toast("비밀 단서 해금: %s" % str(opt.get("clue_title", "")), UiKit.GOLD)
