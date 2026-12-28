@@ -1,42 +1,46 @@
 extends Node
 ## Autoload "RemoteContent": App-Store-free incremental episode & asset sync.
-## Set Settings.remote_manifest_url (or DEFAULT_MANIFEST_URL) to your Cloudflare Pages / R2 manifest JSON URL.
+## Set DEFAULT_MANIFEST_URL to the deployed manifest.json (see remote_content_template/README.md).
+## Settings.remote_manifest_url is a different format: a full replacement for data/channels.json.
 
 signal sync_started
 signal sync_finished(ok: bool, message: String, added_count: int)
 signal asset_ready(path: String)
 
-const DEFAULT_MANIFEST_URL := ""
-const CONTENT_DIR := "user://content"
-const ASSETS_DIR := "user://content/assets"
-const LOCAL_MANIFEST_CACHE := "user://content/manifest.json"
-const LOCAL_EPISODES_CACHE := "user://content/episodes_pack.json"
+const DEFAULT_MANIFEST_URL := "https://parallel-tv-content.pages.dev/manifest.json"
 
+var manifest_url := DEFAULT_MANIFEST_URL
+var content_dir := "user://content"
 var remote_version := ""
 var syncing := false
 var _downloading := {}  # url -> true
 
 
 func _ready() -> void:
-	DirAccess.make_dir_recursive_absolute(ASSETS_DIR)
+	DirAccess.make_dir_recursive_absolute(_assets_dir())
 	# Apply any previously cached remote episode pack immediately (offline-first).
-	if FileAccess.file_exists(LOCAL_EPISODES_CACHE):
-		_merge_episodes_file(LOCAL_EPISODES_CACHE)
-	var url := _resolve_manifest_url()
-	if url != "":
-		call_deferred("sync_now", url)
+	if FileAccess.file_exists(_episodes_cache()):
+		_merge_episodes_file(_episodes_cache())
+	if manifest_url != "":
+		sync_now.call_deferred()
 
 
-func _resolve_manifest_url() -> String:
-	if Settings.remote_manifest_url != "":
-		return Settings.remote_manifest_url
-	return DEFAULT_MANIFEST_URL
+func _assets_dir() -> String:
+	return content_dir + "/assets"
+
+
+func _manifest_cache() -> String:
+	return content_dir + "/manifest.json"
+
+
+func _episodes_cache() -> String:
+	return content_dir + "/episodes_pack.json"
 
 
 func sync_now(url_override: String = "") -> void:
 	if syncing:
 		return
-	var url := url_override if url_override != "" else _resolve_manifest_url()
+	var url := url_override if url_override != "" else manifest_url
 	if url == "":
 		sync_finished.emit(false, "원격 CDN URL이 설정되지 않았습니다.", 0)
 		return
@@ -64,43 +68,59 @@ func sync_now(url_override: String = "") -> void:
 		sync_finished.emit(false, "네트워크 요청 오류 (%d)" % err, 0)
 
 
-func _handle_manifest(manifest_url: String, data: Dictionary) -> void:
+func _handle_manifest(base_url: String, data: Dictionary) -> void:
 	var new_ver := str(data.get("version", ""))
 	var cached_ver := _read_cached_version()
 	var pack_rel := str(data.get("episodes_pack", "episodes_pack.json"))
-	var pack_url := _resolve_relative_url(manifest_url, pack_rel)
+	var pack_url := _resolve_relative_url(base_url, pack_rel)
 
-	var f := FileAccess.open(LOCAL_MANIFEST_CACHE, FileAccess.WRITE)
-	if f != null:
-		f.store_string(JSON.stringify(data, "\t"))
 	remote_version = new_ver
 
-	if new_ver != "" and new_ver == cached_ver and FileAccess.file_exists(LOCAL_EPISODES_CACHE):
+	if new_ver != "" and new_ver == cached_ver and FileAccess.file_exists(_episodes_cache()):
+		# Retry assets that failed or were cut off on an earlier launch.
+		_prefetch_pack_assets(base_url, _episodes_cache())
 		syncing = false
 		sync_finished.emit(true, "최신 상태 (%s)" % new_ver, 0)
 		return
 
 	var req := HTTPRequest.new()
 	add_child(req)
-	req.download_file = LOCAL_EPISODES_CACHE + ".tmp"
+	req.download_file = _episodes_cache() + ".tmp"
 	req.request_completed.connect(func(_res: int, code: int, _hdrs: PackedStringArray, _body: PackedByteArray):
 		req.queue_free()
 		syncing = false
-		if code != 200 or not FileAccess.file_exists(LOCAL_EPISODES_CACHE + ".tmp"):
+		if code != 200 or not _is_episodes_pack(_episodes_cache() + ".tmp"):
+			DirAccess.remove_absolute(_episodes_cache() + ".tmp")
 			sync_finished.emit(false, "에피소드 팩 다운로드 실패 (%d)" % code, 0)
 			return
-		DirAccess.rename_absolute(LOCAL_EPISODES_CACHE + ".tmp", LOCAL_EPISODES_CACHE)
-		var added := _merge_episodes_file(LOCAL_EPISODES_CACHE)
-		_prefetch_pack_assets(manifest_url, LOCAL_EPISODES_CACHE)
+		DirAccess.rename_absolute(_episodes_cache() + ".tmp", _episodes_cache())
+		# Record the version only now, so a failed pack download is retried next launch.
+		var f := FileAccess.open(_manifest_cache(), FileAccess.WRITE)
+		if f != null:
+			f.store_string(JSON.stringify(data, "\t"))
+			f.close()
+		var added := _merge_episodes_file(_episodes_cache())
+		_prefetch_pack_assets(base_url, _episodes_cache())
 		sync_finished.emit(true, "원격 업데이트 완료 (%s)" % new_ver, added)
 	)
-	req.request(pack_url)
+	var err := req.request(pack_url)
+	if err != OK:
+		req.queue_free()
+		syncing = false
+		sync_finished.emit(false, "네트워크 요청 오류 (%d)" % err, 0)
+
+
+func _is_episodes_pack(path: String) -> bool:
+	if not FileAccess.file_exists(path):
+		return false
+	var parsed = JSON.parse_string(FileAccess.get_file_as_string(path))
+	return typeof(parsed) == TYPE_DICTIONARY and typeof(parsed.get("channels")) == TYPE_DICTIONARY
 
 
 func _read_cached_version() -> String:
-	if not FileAccess.file_exists(LOCAL_MANIFEST_CACHE):
+	if not FileAccess.file_exists(_manifest_cache()):
 		return ""
-	var f := FileAccess.open(LOCAL_MANIFEST_CACHE, FileAccess.READ)
+	var f := FileAccess.open(_manifest_cache(), FileAccess.READ)
 	if f == null:
 		return ""
 	var parsed = JSON.parse_string(f.get_as_text())
@@ -142,7 +162,7 @@ func _merge_episodes_file(path: String) -> int:
 	return added
 
 
-func _prefetch_pack_assets(manifest_url: String, pack_path: String) -> void:
+func _prefetch_pack_assets(base_url: String, pack_path: String) -> void:
 	var f := FileAccess.open(pack_path, FileAccess.READ)
 	if f == null:
 		return
@@ -152,22 +172,22 @@ func _prefetch_pack_assets(manifest_url: String, pack_path: String) -> void:
 	var packs: Dictionary = parsed.get("channels", {})
 	for ch_id in packs.keys():
 		for ep in packs[ch_id]:
-			_ensure_remote_asset(manifest_url, str(ep.get("still", "")))
-			_ensure_remote_asset(manifest_url, str(ep.get("audio", "")))
+			_ensure_remote_asset(base_url, str(ep.get("still", "")))
+			_ensure_remote_asset(base_url, str(ep.get("audio", "")))
 			for s in ep.get("stills", []):
-				_ensure_remote_asset(manifest_url, str(s.get("path", "")))
+				_ensure_remote_asset(base_url, str(s.get("path", "")))
 			var choice: Dictionary = ep.get("choice", {})
 			for opt in choice.get("options", []):
-				_ensure_remote_asset(manifest_url, str(opt.get("focus_still", "")))
+				_ensure_remote_asset(base_url, str(opt.get("focus_still", "")))
 
 
-func _ensure_remote_asset(manifest_url: String, raw_path: String) -> void:
+func _ensure_remote_asset(base_url: String, raw_path: String) -> void:
 	if raw_path == "" or raw_path.begins_with("res://") or raw_path.begins_with("user://"):
 		return
 	var local_path := local_path_for(raw_path)
 	if FileAccess.file_exists(local_path):
 		return
-	var url := _resolve_relative_url(manifest_url, raw_path)
+	var url := _resolve_relative_url(base_url, raw_path)
 	if _downloading.has(url):
 		return
 	_downloading[url] = true
@@ -182,18 +202,22 @@ func _ensure_remote_asset(manifest_url: String, raw_path: String) -> void:
 		if code == 200 and FileAccess.file_exists(local_path + ".tmp"):
 			DirAccess.rename_absolute(local_path + ".tmp", local_path)
 			asset_ready.emit(raw_path)
+		else:
+			DirAccess.remove_absolute(local_path + ".tmp")
 	)
-	req.request(url)
+	if req.request(url) != OK:
+		_downloading.erase(url)
+		req.queue_free()
 
 
-static func local_path_for(raw_path: String) -> String:
+func local_path_for(raw_path: String) -> String:
 	if raw_path.begins_with("res://") or raw_path.begins_with("user://"):
 		return raw_path
 	if raw_path.begins_with("http://") or raw_path.begins_with("https://"):
 		var parts := raw_path.split("/")
 		var fname := parts[parts.size() - 1]
-		return "%s/%s" % [ASSETS_DIR, fname]
-	return "%s/%s" % [ASSETS_DIR, raw_path.trim_prefix("/")]
+		return "%s/%s" % [_assets_dir(), fname]
+	return "%s/%s" % [_assets_dir(), raw_path.trim_prefix("/")]
 
 
 func resolve_local_or_res(raw_path: String) -> String:
