@@ -4,15 +4,18 @@ extends Node
 signal manifest_loaded
 signal channel_changed(channel_id: String, cam_id: String)
 signal clip_cached(clip_id: String, local_path: String)
+signal clues_changed
 
 const LOCAL_MANIFEST := "res://data/channels.json"
 const CACHE_DIR := "user://cache"
+const CLUES_PATH := "user://unlocked_clues.json"
 
 var manifest: Dictionary = {}
 var channels: Array = []
 var products: Array = []
 var current_channel_id := "ch01"
 var current_cam_id := "cam_a"
+var unlocked_clues: Dictionary = {}  # clue_id -> Dictionary
 
 var _http: HTTPRequest
 var _downloading := {}  # clip_id -> true
@@ -20,6 +23,7 @@ var _downloading := {}  # clip_id -> true
 
 func _ready() -> void:
 	DirAccess.make_dir_recursive_absolute(CACHE_DIR)
+	_load_clues()
 	_load_local_manifest()
 	if Settings.remote_manifest_url != "":
 		refresh_remote_manifest(Settings.remote_manifest_url)
@@ -207,3 +211,55 @@ static func _hhmm_to_sec(hhmm: String) -> float:
 	if parts.size() < 2:
 		return 0.0
 	return float(int(parts[0]) * 3600 + int(parts[1]) * 60)
+
+
+func _load_clues() -> void:
+	if not FileAccess.file_exists(CLUES_PATH):
+		unlocked_clues = {}
+		return
+	var f := FileAccess.open(CLUES_PATH, FileAccess.READ)
+	if f == null:
+		unlocked_clues = {}
+		return
+	var parsed = JSON.parse_string(f.get_as_text())
+	if typeof(parsed) == TYPE_DICTIONARY:
+		unlocked_clues = parsed
+	else:
+		unlocked_clues = {}
+
+
+func _save_clues() -> void:
+	var f := FileAccess.open(CLUES_PATH, FileAccess.WRITE)
+	if f == null:
+		return
+	f.store_string(JSON.stringify(unlocked_clues, "\t"))
+
+
+func unlock_clue(clue_id: String, info: Dictionary) -> void:
+	if clue_id == "":
+		return
+	unlocked_clues[clue_id] = info
+	_save_clues()
+	clues_changed.emit()
+
+
+func has_clue(clue_id: String) -> bool:
+	return unlocked_clues.has(clue_id)
+
+
+func clues_for_cast(cast_name: String) -> Array:
+	var res: Array = []
+	for cid in unlocked_clues.keys():
+		var item: Dictionary = unlocked_clues[cid]
+		var target := str(item.get("target_cast", ""))
+		if target != "" and cast_name.find(target) != -1:
+			res.append(item)
+	return res
+
+
+func clue_for_episode(ep_id: String) -> Dictionary:
+	for cid in unlocked_clues.keys():
+		var item: Dictionary = unlocked_clues[cid]
+		if str(item.get("ep_id", "")) == ep_id:
+			return item
+	return {}

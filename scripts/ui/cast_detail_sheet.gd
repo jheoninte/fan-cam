@@ -202,6 +202,20 @@ func _ready() -> void:
 			rb.add_child(UiKit.label("• %s — %s" % [r.get("name", ""), r.get("desc", "")], 16, UiKit.TEXT_DIM))
 		body.add_child(rel_card)
 
+	# Unlocked secret clues from viewer observation choices
+	var unlocked: Array = ChannelManager.clues_for_cast(str(_member.get("name", "")))
+	if not unlocked.is_empty():
+		var clue_card := PanelContainer.new()
+		clue_card.add_theme_stylebox_override("panel", UiKit.style_box(Color("0e1b24"), _accent, 14, 14, 12, 1))
+		var cb := VBoxContainer.new()
+		cb.add_theme_constant_override("separation", 6)
+		clue_card.add_child(cb)
+		cb.add_child(UiKit.label("해금된 비밀 단서 (%d)" % unlocked.size(), 15, _accent))
+		for c in unlocked:
+			cb.add_child(UiKit.label("• %s" % str(c.get("title", "")), 16, UiKit.GOLD))
+			cb.add_child(UiKit.label(str(c.get("text", "")), 15, UiKit.TEXT))
+		body.add_child(clue_card)
+
 	# Primary action button
 	if cam_id != "":
 		var watch_b := UiKit.button("%s에서 지금 관찰하기" % str(_member.get("location", "카메라")), 52, _accent)
