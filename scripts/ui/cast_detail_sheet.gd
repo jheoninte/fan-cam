@@ -1,9 +1,11 @@
 class_name CastDetailSheet
 extends Control
-## Rich Character Dossier & Photo Gallery modal sheet (realistic-fantasy edition).
+## Rich Character Dossier & Photo Gallery modal bottom sheet (realistic-fantasy edition).
 
 signal dismissed
 signal watch_camera(cam_id: String)
+
+const DISMISS_DRAG_PX := 96.0
 
 var _member: Dictionary = {}
 var _accent := UiKit.CYAN
@@ -13,6 +15,14 @@ var _idx := 0
 var _photo: TextureRect
 var _caption: Label
 var _counter: Label
+
+var _dim: ColorRect
+var _sheet: PanelContainer
+var _rest_y := 0.0
+var _closing := false
+var _dragging := false
+var _drag_start_y := 0.0
+var _drag_offset := 0.0
 
 
 func setup(member: Dictionary, accent: Color) -> void:
@@ -32,33 +42,46 @@ func _ready() -> void:
 	z_index = 115
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
-	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.80)
-	dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dim.gui_input.connect(func(e: InputEvent):
+	_dim = ColorRect.new()
+	_dim.color = Color(0, 0, 0, 0.78)
+	_dim.modulate.a = 0.0
+	_dim.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_dim.gui_input.connect(func(e: InputEvent):
 		if e is InputEventMouseButton and e.pressed:
 			_close()
 	)
-	add_child(dim)
+	add_child(_dim)
 
-	var sheet := PanelContainer.new()
-	sheet.anchor_left = 0.03
-	sheet.anchor_right = 0.97
-	sheet.anchor_top = 0.04
-	sheet.anchor_bottom = 0.96
-	sheet.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.SURFACE, _accent, 22, 18, 16, 2))
-	add_child(sheet)
+	_sheet = PanelContainer.new()
+	_sheet.anchor_left = 0.0
+	_sheet.anchor_right = 1.0
+	_sheet.anchor_top = 0.06
+	_sheet.anchor_bottom = 1.0
+	_sheet.add_theme_stylebox_override("panel",
+		UiKit.sheet_box(UiKit.SURFACE, Color(_accent, 0.45), 26, 18, 10, UiKit.safe_bottom() + 16, 1))
+	add_child(_sheet)
 
 	var outer := VBoxContainer.new()
 	outer.add_theme_constant_override("separation", 10)
-	sheet.add_child(outer)
+	_sheet.add_child(outer)
+
+	# Drag-to-dismiss top area (grab handle + title bar)
+	var drag_zone := VBoxContainer.new()
+	drag_zone.add_theme_constant_override("separation", 4)
+	drag_zone.mouse_filter = Control.MOUSE_FILTER_STOP
+	drag_zone.gui_input.connect(_on_drag_input)
+	outer.add_child(drag_zone)
+
+	drag_zone.add_child(UiKit.grab_handle())
 
 	# Top bar
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override("separation", 8)
-	outer.add_child(hdr)
+	hdr.mouse_filter = Control.MOUSE_FILTER_PASS
+	drag_zone.add_child(hdr)
 	var title := UiKit.label(str(_member.get("name", "")), 24, UiKit.TEXT, false)
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hdr.add_child(title)
 	var close_x := UiKit.pill_button("닫기", false, _accent, 36, 15)
 	close_x.pressed.connect(_close)
@@ -230,6 +253,45 @@ func _ready() -> void:
 		outer.add_child(away_b)
 
 	_render_gallery()
+	_sheet.offset_top = 1280.0
+	_sheet.offset_bottom = 1280.0
+	call_deferred("_animate_open")
+
+
+func _animate_open() -> void:
+	if _closing or not is_instance_valid(_sheet):
+		return
+	var tw := create_tween().set_parallel(true)
+	tw.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(_dim, "modulate:a", 1.0, 0.22)
+	tw.tween_property(_sheet, "offset_top", 0.0, 0.28)
+	tw.tween_property(_sheet, "offset_bottom", 0.0, 0.28)
+	_rest_y = 0.0
+
+
+func _on_drag_input(e: InputEvent) -> void:
+	if _closing:
+		return
+	if e is InputEventMouseButton and e.button_index == MOUSE_BUTTON_LEFT:
+		if e.pressed:
+			_dragging = true
+			_drag_start_y = e.global_position.y
+			_drag_offset = _sheet.offset_top
+		elif _dragging:
+			_dragging = false
+			if _sheet.offset_top >= DISMISS_DRAG_PX:
+				_close()
+			else:
+				var tw := create_tween().set_parallel(true)
+				tw.set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+				tw.tween_property(_sheet, "offset_top", _rest_y, 0.20)
+				tw.tween_property(_sheet, "offset_bottom", _rest_y, 0.20)
+				tw.tween_property(_dim, "modulate:a", 1.0, 0.16)
+	elif e is InputEventMouseMotion and _dragging:
+		var dy := maxf(0.0, _drag_offset + (e.global_position.y - _drag_start_y))
+		_sheet.offset_top = dy
+		_sheet.offset_bottom = dy
+		_dim.modulate.a = clampf(1.0 - (dy / 480.0), 0.25, 1.0)
 
 
 func _add_card(parent: Control, heading: String, content: String, accent: Color) -> void:
@@ -253,5 +315,16 @@ func _render_gallery() -> void:
 
 
 func _close() -> void:
-	dismissed.emit()
-	queue_free()
+	if _closing:
+		return
+	_closing = true
+	var target_off := maxf(_sheet.size.y, 1280.0)
+	var tw := create_tween().set_parallel(true)
+	tw.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
+	tw.tween_property(_dim, "modulate:a", 0.0, 0.18)
+	tw.tween_property(_sheet, "offset_top", target_off, 0.20)
+	tw.tween_property(_sheet, "offset_bottom", target_off, 0.20)
+	tw.finished.connect(func():
+		dismissed.emit()
+		queue_free()
+	)

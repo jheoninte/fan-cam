@@ -8,11 +8,11 @@
         "title": "체크아웃 직후, 구겨진 법인카드 명세서",
         "desc": "오후 4시 20분. 아오이가 402호 전속 비서의 체크아웃 가방에서 떨어진 법인카드 영수증을 주워 들지만, 반환하는 대신 휴대폰으로 먼저 찍어 둔다.",
         "duration": 26.0,
-        "still": "res://assets/cast/ch02/aoi.jpg",
-        "audio": "",
+        "still": "stills/ch02/h_ep03.jpg",
+        "audio": "audio/ch02_h_ep03.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch02/aoi.jpg",
+            "path": "stills/ch02/h_ep03.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
@@ -61,7 +61,7 @@
               "clue_id": "ch02_h_ep03_corp_card",
               "clue_title": "미나가 근무하는 외국계 회사의 임원 카드",
               "clue_text": "영수증 가맹점 명세에는 룸서비스 와인 2병과 함께 미나의 직장 본부장 이름이 적혀 있었다.",
-              "focus_still": "res://assets/stills/ch02/h_ep01_checkin.jpg",
+              "focus_still": "stills/ch02/h_ep03.jpg",
               "chat_reactions": [
                 {
                   "user": "lobby_eye",
@@ -102,11 +102,11 @@
         "title": "로비 소파 끝, 거절당한 여자와 웃는 손님",
         "desc": "밤 11시 10분. 402호 투숙객이 로비에서 자신을 기다리던 젊은 여자의 손을 조용히 뿌리치고, 단 3분 뒤 다른 여자와 같은 엘리베이터에 오른다.",
         "duration": 25.0,
-        "still": "res://assets/cast/ch02/guest402.jpg",
-        "audio": "",
+        "still": "stills/ch02/h_ep04.jpg",
+        "audio": "audio/ch02_h_ep04.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch02/guest402.jpg",
+            "path": "stills/ch02/h_ep04.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
@@ -155,7 +155,7 @@
               "clue_id": "ch02_h_ep04_taxi_env",
               "clue_title": "택시비 대신 들어 있던 입막음 각서",
               "clue_text": "봉투 안에는 현금과 함께 '오늘 방문을 SNS나 지인에게 언급하지 않는다'는 짧은 약정서 사본이 들어 있었다.",
-              "focus_still": "res://assets/stills/ch02/h_ep02_suite_door.jpg",
+              "focus_still": "stills/ch02/h_ep04.jpg",
               "chat_reactions": [
                 {
                   "user": "noir_hotel",
@@ -196,17 +196,17 @@
         "title": "아침이 오기 전, 빈 잔을 치우는 아오이의 한숨",
         "desc": "새벽 4시 5분. 손님들이 모두 빠져나간 조용한 로비. 완벽한 미소로 밤을 지킨 아오이가 거울 앞에서 지친 화장을 지우며 자신이 쥔 돈봉투를 센다.",
         "duration": 24.0,
-        "still": "res://assets/stills/ch02/h_ep02_suite_door.jpg",
-        "audio": "",
+        "still": "stills/ch02/h_ep05.jpg",
+        "audio": "audio/ch02_h_ep05.wav",
         "stills": [
           {
-            "path": "res://assets/stills/ch02/h_ep02_suite_door.jpg",
+            "path": "stills/ch02/h_ep05.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/cast/ch02/aoi.jpg",
-            "at": 11.5,
+            "at": 12.0,
             "zoom": 1.12
           }
         ],
@@ -249,7 +249,7 @@
               "clue_id": "ch02_h_ep05_final_note",
               "clue_title": "다음 달 402호 장기 계약 해지 통보",
               "clue_text": "아오이의 메모장 맨 아래에는 '402호 다음 달 비움 — 이제 내 몫으로 끝낸다'는 짧은 문장이 적혀 있었다.",
-              "focus_still": "res://assets/cast/ch02/aoi.jpg",
+              "focus_still": "stills/ch02/h_ep05.jpg",
               "chat_reactions": [
                 {
                   "user": "aoi_insider",
@@ -292,17 +292,17 @@
         "title": "태닝 오일 아래, 경쟁자의 험담과 미소",
         "desc": "오후 2시 40분. 카메라가 멀어진 줄 알고 리나가 다른 출연자의 스폰서 루머를 비웃으며 퍼뜨리다, 상대가 다가오자 1초 만에 포옹하며 웃는다.",
         "duration": 25.0,
-        "still": "res://assets/cast/ch03/rina.jpg",
-        "audio": "",
+        "still": "stills/ch03/i_ep03.jpg",
+        "audio": "audio/ch03_i_ep03.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch03/rina.jpg",
+            "path": "stills/ch03/i_ep03.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/stills/ch03/i_ep01_date.jpg",
-            "at": 12.0,
+            "at": 12.5,
             "zoom": 1.1
           }
         ],
@@ -345,7 +345,7 @@
               "clue_id": "ch03_i_ep03_deleted_dm",
               "clue_title": "익명 폭로 계정에 보낸 제보 초안",
               "clue_text": "리나는 경쟁자의 과거 사진과 함께 '촬영 끝나자마자 터뜨려 줘'라는 예약 메시지를 저장해 두었다.",
-              "focus_still": "res://assets/cast/ch03/rina.jpg",
+              "focus_still": "stills/ch03/i_ep03.jpg",
               "chat_reactions": [
                 {
                   "user": "island_detective",
@@ -386,11 +386,11 @@
         "title": "선착장 끝, 요트 키와 현금 거래",
         "desc": "밤 11시 50분. 방송상 '혼자 바다 보며 마음을 정리한다'던 카이가, 어두운 선착장 끝에서 외부 보트 선장에게 두툼한 봉투를 넘긴다.",
         "duration": 25.0,
-        "still": "res://assets/cast/ch03/kai.jpg",
-        "audio": "",
+        "still": "stills/ch03/i_ep04.jpg",
+        "audio": "audio/ch03_i_ep04.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch03/kai.jpg",
+            "path": "stills/ch03/i_ep04.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
@@ -439,7 +439,7 @@
               "clue_id": "ch03_i_ep04_bag_tag",
               "clue_title": "수신지: CH.02 호텔 야간 컨시어지",
               "clue_text": "방수 가방 손잡이에는 호텔 이름 대신 '아오이 / 402호 직납'이라는 손글씨 태그가 묶여 있었다.",
-              "focus_still": "res://assets/stills/ch03/i_ep02_poolside.jpg",
+              "focus_still": "stills/ch03/i_ep04.jpg",
               "chat_reactions": [
                 {
                   "user": "hotel_noir",
@@ -480,17 +480,17 @@
         "title": "엔딩 전날 밤, 두 사람의 엇갈린 녹음",
         "desc": "새벽 3시 30분. 최종 선택을 하루 앞둔 밤, 리나와 카이가 각자 방에서 상대가 들을까 봐 속삭이며 보험용 통화 녹음을 남긴다.",
         "duration": 24.0,
-        "still": "res://assets/stills/ch03/i_ep02_poolside.jpg",
-        "audio": "",
+        "still": "stills/ch03/i_ep05.jpg",
+        "audio": "audio/ch03_i_ep05.wav",
         "stills": [
           {
-            "path": "res://assets/stills/ch03/i_ep02_poolside.jpg",
+            "path": "stills/ch03/i_ep05.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/cast/ch03/rina.jpg",
-            "at": 11.0,
+            "at": 12.0,
             "zoom": 1.1
           }
         ],
@@ -533,7 +533,7 @@
               "clue_id": "ch03_i_ep05_rina_rec",
               "clue_title": "파일명: '선착장_자정_02'",
               "clue_text": "리나는 카이가 보트 선장과 현금 거래하는 음성을 이미 선명하게 녹음해 두었다.",
-              "focus_still": "res://assets/cast/ch03/rina.jpg",
+              "focus_still": "stills/ch03/i_ep05.jpg",
               "chat_reactions": [
                 {
                   "user": "rina_queen",
@@ -576,17 +576,17 @@
         "title": "출근한 남편, 택배함 앞에서 울린 두 번째 휴대폰",
         "desc": "저녁 7시 15분. 남편에게 '친정 엄마랑 저녁 먹는다'고 문자를 보낸 직후, 302호 아내가 우편함 안쪽에서 꺼낸 세컨드폰으로 짧은 통화를 한다.",
         "duration": 25.0,
-        "still": "res://assets/cast/ch04/couple302.jpg",
-        "audio": "",
+        "still": "stills/ch04/a_ep03.jpg",
+        "audio": "audio/ch04_a_ep03.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch04/couple302.jpg",
+            "path": "stills/ch04/a_ep03.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/stills/ch04/a_ep01_parcel.jpg",
-            "at": 12.0,
+            "at": 12.5,
             "zoom": 1.1
           }
         ],
@@ -629,7 +629,7 @@
               "clue_id": "ch04_a_ep03_burner",
               "clue_title": "저장명 없는 번호와 매일 밤 11시 기록",
               "clue_text": "통화 기록에는 단 하나의 번호만 빼곡했고, 마지막 메모에는 '다음 주 호텔 4층'이 적혀 있었다.",
-              "focus_still": "res://assets/stills/ch04/a_ep01_parcel.jpg",
+              "focus_still": "stills/ch04/a_ep03.jpg",
               "chat_reactions": [
                 {
                   "user": "apt_302",
@@ -669,18 +669,18 @@
         "start_time": "23:40",
         "title": "301호 문 앞, 밤마다 찍힌 사진의 값",
         "desc": "밤 11시 40분. 늘 조용한 이웃인 줄 알았던 301호 문을 열자, 벽을 가득 메운 302호 복도 출입 시간표와 협박 쪽지 인쇄물이 드러난다.",
-        "duration": 25.0,
-        "still": "res://assets/stills/ch04/a_ep02_door_302.jpg",
-        "audio": "",
+        "duration": 25.2,
+        "still": "stills/ch04/a_ep04.jpg",
+        "audio": "audio/ch04_a_ep04.wav",
         "stills": [
           {
-            "path": "res://assets/stills/ch04/a_ep02_door_302.jpg",
+            "path": "stills/ch04/a_ep04.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/stills/ch04/a_ep01_parcel.jpg",
-            "at": 12.0,
+            "at": 12.6,
             "zoom": 1.12
           }
         ],
@@ -723,7 +723,7 @@
               "clue_id": "ch04_a_ep04_blackmail",
               "clue_title": "침묵의 대가로 요구한 300만 엔",
               "clue_text": "쪽지 뒷면에는 익명 계좌와 함께 '다음 주 이사 전까지 정리되면 원본 삭제'라는 조건이 적혀 있었다.",
-              "focus_still": "res://assets/stills/ch04/a_ep02_door_302.jpg",
+              "focus_still": "stills/ch04/a_ep04.jpg",
               "chat_reactions": [
                 {
                   "user": "apt_midnight",
@@ -764,17 +764,17 @@
         "title": "이사 전날 밤, 아무 일도 없었던 척 식탁",
         "desc": "새벽 4시 30분. 모든 협박과 외도의 밤이 지나고, 302호 부부는 말 한마디 없이 짐 상자를 테이프로 감으며 다시 '평범한 부부'의 얼굴을 연습한다.",
         "duration": 24.0,
-        "still": "res://assets/stills/ch04/a_ep01_parcel.jpg",
-        "audio": "",
+        "still": "stills/ch04/a_ep05.jpg",
+        "audio": "audio/ch04_a_ep05.wav",
         "stills": [
           {
-            "path": "res://assets/stills/ch04/a_ep01_parcel.jpg",
+            "path": "stills/ch04/a_ep05.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/cast/ch04/couple302.jpg",
-            "at": 11.5,
+            "at": 12.0,
             "zoom": 1.1
           }
         ],
@@ -817,7 +817,7 @@
               "clue_id": "ch04_a_ep05_sealed_env",
               "clue_title": "버리지 못한 301호 원본 사진 1장",
               "clue_text": "아내는 모든 걸 잊겠다면서도 결국 남자가 다녀간 밤의 사진 한 장을 버리지 못하고 상자 밑에 챙겨 넣었다.",
-              "focus_still": "res://assets/stills/ch04/a_ep01_parcel.jpg",
+              "focus_still": "stills/ch04/a_ep05.jpg",
               "chat_reactions": [
                 {
                   "user": "apt_302",
@@ -860,17 +860,17 @@
         "title": "첫 잔이 나가기 전, 레오나의 면접 질문",
         "desc": "밤 10시 45분. 새로 들어온 아르바이트생 앞에서 레오나가 웃으며 잔을 건넨다. 돈이 급한 사람의 자존심이 어디서 무너지는지, 그녀는 정확히 알고 있다.",
         "duration": 25.0,
-        "still": "res://assets/cast/ch05/reona.jpg",
-        "audio": "",
+        "still": "stills/ch05/n_ep03.jpg",
+        "audio": "audio/ch05_n_ep03.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch05/reona.jpg",
+            "path": "stills/ch05/n_ep03.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/stills/ch05/n_ep01_vip.jpg",
-            "at": 12.0,
+            "at": 12.5,
             "zoom": 1.1
           }
         ],
@@ -913,7 +913,7 @@
               "clue_id": "ch05_n_ep03_nda",
               "clue_title": "위약금 1,000만 엔짜리 밤의 계약",
               "clue_text": "서명란 아래 작은 글씨에는 퇴사 후에도 VIP 고객 명단과 사진 촬영에 대해 침묵해야 한다는 조항이 숨어 있었다.",
-              "focus_still": "res://assets/cast/ch05/reona.jpg",
+              "focus_still": "stills/ch05/n_ep03.jpg",
               "chat_reactions": [
                 {
                   "user": "blackcard_vip",
@@ -954,11 +954,11 @@
         "title": "렌의 빈 유리잔, 감춰 둔 사직서와 협박",
         "desc": "새벽 1시 45분. 항상 무표정하게 모든 걸 통제하던 렌이, 처음으로 레오나 앞에서 흔들리는 순간이 포착된다.",
         "duration": 25.0,
-        "still": "res://assets/cast/ch01/ren_vip.jpg",
-        "audio": "",
+        "still": "stills/ch05/n_ep04.jpg",
+        "audio": "audio/ch05_n_ep04.wav",
         "stills": [
           {
-            "path": "res://assets/cast/ch01/ren_vip.jpg",
+            "path": "stills/ch05/n_ep04.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
@@ -1007,7 +1007,7 @@
               "clue_id": "ch05_n_ep04_memo",
               "clue_title": "원본 서버 삭제 예약 시간: 금요일 05:00",
               "clue_text": "렌은 이미 켄지와 함께 모든 채널의 원본 영상을 한 번에 삭제할 카운트다운을 숨겨 두었다.",
-              "focus_still": "res://assets/cast/ch01/ren_vip.jpg",
+              "focus_still": "stills/ch05/n_ep04.jpg",
               "chat_reactions": [
                 {
                   "user": "ren_shadow",
@@ -1047,18 +1047,18 @@
         "start_time": "04:50",
         "title": "마감 직전, 텅 빈 바의 마지막 관찰자",
         "desc": "새벽 4시 50분. 손님도, 거래도 모두 끝난 VIP 라운지. 렌이 바 위에 놓인 카메라 렌즈를 똑바로 바라보며 한마디를 남긴다.",
-        "duration": 24.0,
-        "still": "res://assets/stills/ch05/n_ep02_vip_blind.jpg",
-        "audio": "",
+        "duration": 24.2,
+        "still": "stills/ch05/n_ep05.jpg",
+        "audio": "audio/ch05_n_ep05.wav",
         "stills": [
           {
-            "path": "res://assets/stills/ch05/n_ep02_vip_blind.jpg",
+            "path": "stills/ch05/n_ep05.jpg",
             "at": 0.0,
             "zoom": 1.08
           },
           {
             "path": "res://assets/cast/ch01/ren_vip.jpg",
-            "at": 11.0,
+            "at": 12.1,
             "zoom": 1.14
           }
         ],
@@ -1101,7 +1101,7 @@
               "clue_id": "ch05_n_ep05_ch06",
               "clue_title": "비공개 테스트 채널: CH.06 ROOFTOP",
               "clue_text": "아직 편성표에 열리지 않은 여섯 번째 채널 코드가 발견됐다. 다음 시즌의 무대는 도쿄 옥상 펜트하우스다.",
-              "focus_still": "res://assets/cast/ch01/ren_vip.jpg",
+              "focus_still": "stills/ch05/n_ep05.jpg",
               "chat_reactions": [
                 {
                   "user": "fourth_wall",
