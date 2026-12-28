@@ -1,7 +1,9 @@
 {
-  "version": "2026.12.29-2",
+  "version": "2026.12.29-3",
   "episodes_pack": "episodes_pack.json",
-  "updated_at": "2026-12-29T00:45:00+09:00",
+  "updated_at": "2026-12-29T01:37:32+09:00",
   "episode_count": 12,
-  "clue_count": 24
+  "clue_count": 24,
+  "still_count": 12,
+  "audio_count": 12
 }
