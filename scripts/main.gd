@@ -73,6 +73,10 @@ func _ready() -> void:
 	bot_pad.custom_minimum_size = Vector2(0, UiKit.safe_bottom())
 	nav_col.add_child(bot_pad)
 
+	Store.entitlements_changed.connect(_on_entitlements_changed)
+	Store.purchase_finished.connect(func(_pid: String, ok: bool, message: String): _toast_result(ok, message))
+	Store.restore_finished.connect(_toast_result)
+
 	go("watch")
 	if not Settings.disclaimer_seen:
 		_show_ai_fiction_disclaimer()
@@ -121,11 +125,17 @@ func _rebuild_nav() -> void:
 func _open_paywall(context: Dictionary) -> void:
 	var sheet := PaywallSheet.new()
 	sheet.setup(context)
-	sheet.unlocked.connect(func():
-		if _current_name == "channels" or _current_name == "archive" or _current_name == "account":
-			go(_current_name)
-	)
 	add_child(sheet)
+
+
+## The watch screen updates itself; rebuilding it would restart the video.
+func _on_entitlements_changed() -> void:
+	if _current_name != "watch":
+		go(_current_name)
+
+
+func _toast_result(ok: bool, message: String) -> void:
+	_current.show_toast(message, UiKit.CYAN if ok else UiKit.GOLD)
 
 
 func _play_archive_from_list(channel_id: String, ep: Dictionary) -> void:

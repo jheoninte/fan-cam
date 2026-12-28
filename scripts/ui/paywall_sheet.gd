@@ -3,7 +3,6 @@ extends Control
 ## Modal bottom-sheet paywall shown when tapping a locked channel or archive pack.
 
 signal dismissed
-signal unlocked
 
 var _context: Dictionary = {}
 
@@ -68,12 +67,11 @@ func _ready() -> void:
 		row.add_child(info)
 
 		var owned := Store.is_owned(pid)
-		var btn := UiKit.button("이용중" if owned else str(p.get("price_label", "")), 46, UiKit.GOLD if (recommended and not owned) else Color.TRANSPARENT)
+		var btn := UiKit.button("이용중" if owned else Store.price_label(p), 46, UiKit.GOLD if (recommended and not owned) else Color.TRANSPARENT)
 		btn.custom_minimum_size.x = 132
 		btn.disabled = owned
 		btn.pressed.connect(func():
 			Store.buy(pid)
-			unlocked.emit()
 			_close()
 		)
 		row.add_child(btn)
