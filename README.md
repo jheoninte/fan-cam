@@ -58,6 +58,7 @@ open build/ios/fancam.xcodeproj
 | 이벤트 | 알 수 있는 것 |
 | --- | --- |
 | `clip_watch` | 채널, 장면, 실시간/다시보기, 시청 초, 끝까지 봤는지 |
+| `observation_choice` | 채널, 장면, 고른 관찰 선택지 |
 | `tab_open`, `cast_open` | 자주 쓰는 화면, 관심 받는 출연진 |
 | `paywall_open`, `purchase_start`, `purchase_result`, `restore_result` | 구독 화면에서 구매까지 어디서 이탈하는지 |
 | `ad_pass_result`, `ad_shown`, `ad_load_failed`, `ad_show_failed` | 광고 시청 여부와 광고 오류 |

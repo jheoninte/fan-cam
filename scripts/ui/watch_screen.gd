@@ -497,6 +497,11 @@ func _apply_observation_choice(ep: Dictionary, opt: Dictionary) -> void:
 		"image": str(opt.get("focus_still", "")),
 	}
 	ChannelManager.unlock_clue(clue_id, clue_info)
+	Analytics.log_event("observation_choice", {
+		"channel": ChannelManager.current_channel_id,
+		"clip": str(ep.get("id", "")),
+		"choice": str(opt.get("id", "")),
+	})
 
 	var focus_still := str(opt.get("focus_still", ""))
 	if focus_still != "" and ResourceLoader.exists(focus_still):
