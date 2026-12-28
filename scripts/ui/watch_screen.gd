@@ -16,6 +16,8 @@ var _is_archive_mode := false
 var _active_clip: Dictionary = {}
 var _shown_chat_indices := {}
 var _chat_list: VBoxContainer
+var _clip_channel := ""
+var _watched := 0.0  # seconds of the current clip actually on screen
 
 
 func _ready() -> void:
@@ -119,6 +121,7 @@ func _open_cast_detail(member: Dictionary) -> void:
 	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 	var sheet := CastDetailSheet.new()
 	sheet.setup(member, accent)
+	Analytics.log_event("cast_open", {"channel": ch.get("id", ""), "member": str(member.get("portrait", "")).get_file().get_basename()})
 	sheet.watch_camera.connect(func(target_cam: String):
 		Sfx.play("switch")
 		ChannelManager.select_camera(target_cam)
@@ -234,6 +237,7 @@ func _on_select_channel(ch: Dictionary) -> void:
 			"title": "%s %s 구독 필요" % [ch.get("number", ""), ch.get("name", "")],
 			"desc": str(ch.get("tagline", "")),
 			"product_id": str(ch.get("product_id", "sub_all")),
+			"channel_id": str(ch.get("id", "")),
 		})
 		return
 	Sfx.play("switch")
@@ -243,9 +247,33 @@ func _on_select_channel(ch: Dictionary) -> void:
 	_tune_current_live(true)
 
 
+func _process(delta: float) -> void:
+	_watched += delta
+
+
+func _exit_tree() -> void:
+	_log_watch(false)
+
+
+## One event per clip, with how long it was on screen.
+func _log_watch(completed: bool) -> void:
+	if not _active_clip.is_empty() and _watched >= 1.0:
+		Analytics.log_event("clip_watch", {
+			"channel": _clip_channel,
+			"clip": _active_clip.get("id", ""),
+			"mode": "replay" if _is_archive_mode else "live",
+			"seconds": int(_watched),
+			"completed": completed,
+		})
+	_watched = 0.0
+
+
 func _tune_current_live(trigger_static: bool) -> void:
+	_log_watch(false)
 	_is_archive_mode = false
+	_leave_locked_channel()
 	var ch := ChannelManager.current_channel()
+	_clip_channel = ChannelManager.current_channel_id
 	var cam := ChannelManager.current_camera()
 	var state := ChannelManager.resolve_live_state(ChannelManager.current_channel_id, ChannelManager.current_cam_id)
 	_active_clip = state.get("clip", {})
@@ -255,8 +283,23 @@ func _tune_current_live(trigger_static: bool) -> void:
 	_rebuild_tab()
 
 
+## Free viewing or a subscription may have ended while the channel was open.
+func _leave_locked_channel() -> void:
+	if Store.has_channel_access(ChannelManager.current_channel()):
+		return
+	for ch in ChannelManager.channels:
+		if Store.has_channel_access(ch):
+			ChannelManager.select_channel(str(ch.get("id", "")))
+			_rebuild_channel_bar()
+			_rebuild_subtabs()
+			show_toast("구독이 필요한 채널이라 무료 채널로 이동했습니다.", UiKit.GOLD)
+			return
+
+
 func _play_archive_episode(ep: Dictionary) -> void:
+	_log_watch(false)
 	_is_archive_mode = true
+	_clip_channel = ChannelManager.current_channel_id
 	var ch := ChannelManager.current_channel()
 	var cam := ChannelManager.current_camera()
 	var ep_cam_id := str(ep.get("cam_id", ""))
@@ -277,9 +320,19 @@ func _return_to_live() -> void:
 
 
 func _on_clip_finished() -> void:
-	if _is_archive_mode:
+	_log_watch(true)
+	if not _is_archive_mode:
+		_tune_current_live(true)
+		return
+	_active_clip = {}  # Already logged; the ad must not count as watching.
+	_player.set_process(false)  # Hold the last frame while an ad may be up.
+	Ads.show_interstitial(func() -> void:
+		if not is_inside_tree():
+			return
+		_player.set_process(true)
 		show_toast("다시보기 종료 · LIVE 방송으로 복귀합니다.", UiKit.CYAN)
-	_tune_current_live(true)
+		_tune_current_live(true)
+	)
 
 
 func _on_player_tick(pos: float) -> void:

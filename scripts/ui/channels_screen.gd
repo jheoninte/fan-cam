@@ -64,6 +64,7 @@ func _ready() -> void:
 					"title": "%s %s 구독 필요" % [ch.get("number", ""), ch.get("name", "")],
 					"desc": str(ch.get("tagline", "")),
 					"product_id": str(ch.get("product_id", "sub_all")),
+					"channel_id": cid,
 				})
 		)
 		box.add_child(btn)

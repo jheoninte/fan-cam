@@ -15,4 +15,4 @@ capabilities=[]
 files=[]
 
 [plist]
-NSUserTrackingUsageDescription="ヒント用の広告をお客様に合った内容で表示するために使用します。許可しなくてもすべての機能を利用できます。"
+NSUserTrackingUsageDescription="관심사에 맞는 광고를 보여드리는 데 사용합니다. 허용하지 않아도 모든 기능을 이용할 수 있습니다."

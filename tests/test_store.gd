@@ -69,6 +69,25 @@ func _fresh_store(keep_file := false) -> void:
 	_store.restore_finished.connect(func(ok, _m): _messages.append(["restore", ok]))
 
 
+func test_ad_pass_opens_one_channel_for_a_while() -> void:
+	var ch02 := {"id": "ch02", "access": "subscription", "product_id": "sub_single_ch02"}
+	var ch03 := {"id": "ch03", "access": "subscription", "product_id": "sub_all"}
+	_store.grant_ad_pass("ch02")
+	_check("ch02 open", _store.has_channel_access(ch02), true)
+	_check("ch03 still locked", _store.has_channel_access(ch03), false)
+	_check("an ad pass is not a paid pass", _store.has_paid_pass(), false)
+	_store._ad_passes["ch02"] = _store._now()
+	_check("ch02 locked again", _store.has_channel_access(ch02), false)
+
+
+func test_paid_pass_stops_interstitials() -> void:
+	_store._owned["sub_all"] = _store.FOREVER
+	_check("paid", _store.has_paid_pass(), true)
+	_check("no ad for buyers", Ads.interstitial_due(true, 9999), false)
+	_check("no ad too soon", Ads.interstitial_due(false, Ads.INTERSTITIAL_GAP - 1), false)
+	_check("ad when due", Ads.interstitial_due(false, Ads.INTERSTITIAL_GAP), true)
+
+
 func _check(what: String, got: Variant, want: Variant) -> void:
 	if got != want:
 		_failed += 1
