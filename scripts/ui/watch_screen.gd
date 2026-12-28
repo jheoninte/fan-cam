@@ -43,8 +43,9 @@ func _ready() -> void:
 	ch_pad.add_theme_constant_override("margin_top", 8)
 	_lower_section.add_child(ch_pad)
 
-	var ch_scroll := ScrollContainer.new()
+	var ch_scroll := TouchScroll.new()
 	ch_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	ch_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	ch_scroll.custom_minimum_size = Vector2(0, 44)
 	ch_pad.add_child(ch_scroll)
 
@@ -56,8 +57,9 @@ func _ready() -> void:
 	ch_inner.add_child(_channel_bar)
 	ch_scroll.add_child(ch_inner)
 
-	var cast_scroll := ScrollContainer.new()
+	var cast_scroll := TouchScroll.new()
 	cast_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cast_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	cast_scroll.custom_minimum_size = Vector2(0, 40)
 	_lower_section.add_child(cast_scroll)
 
@@ -87,7 +89,7 @@ func _ready() -> void:
 	_subtab_bar.add_theme_constant_override("separation", 8)
 	tab_pad.add_child(_subtab_bar)
 
-	var body_scroll := ScrollContainer.new()
+	var body_scroll := TouchScroll.new()
 	body_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	_lower_section.add_child(body_scroll)

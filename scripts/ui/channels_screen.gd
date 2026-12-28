@@ -4,7 +4,7 @@ extends ScreenBase
 
 
 func _ready() -> void:
-	var scroll := ScrollContainer.new()
+	var scroll := TouchScroll.new()
 	scroll.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	add_child(scroll)
