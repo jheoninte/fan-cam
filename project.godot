@@ -31,6 +31,7 @@ Haptics="*res://scripts/autoload/haptics.gd"
 Analytics="*res://scripts/autoload/analytics.gd"
 Store="*res://scripts/autoload/store.gd"
 ChannelManager="*res://scripts/autoload/channel_manager.gd"
+RemoteContent="*res://scripts/autoload/remote_content.gd"
 Ads="*res://scripts/autoload/ads.gd"
 
 [display]

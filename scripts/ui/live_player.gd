@@ -412,23 +412,29 @@ func play_clip(channel: Dictionary, camera: Dictionary, clip: Dictionary, offset
 		if not raw_cuts.is_empty():
 			for c in raw_cuts:
 				var p := str(c.get("path", ""))
-				if p != "" and ResourceLoader.exists(p):
-					_cuts.append(c)
-					_cut_textures.append(load(p))
+				if p != "":
+					var tex := RemoteContent.load_texture(p)
+					if tex != null:
+						_cuts.append(c)
+						_cut_textures.append(tex)
 		else:
 			var still_path := str(clip.get("still", ""))
-			if still_path != "" and ResourceLoader.exists(still_path):
-				_cuts.append({"path": still_path, "at": 0.0})
-				_cut_textures.append(load(still_path))
+			if still_path != "":
+				var tex := RemoteContent.load_texture(still_path)
+				if tex != null:
+					_cuts.append({"path": still_path, "at": 0.0})
+					_cut_textures.append(tex)
 		if not _cuts.is_empty():
 			_use_still = true
 			_apply_still_cut(_cut_index_for(_position), false)
 
 	var audio_path := str(clip.get("audio", ""))
-	if audio_path != "" and ResourceLoader.exists(audio_path):
-		_voice.stream = load(audio_path)
-		_voice.play(_position)
-		_use_audio = true
+	if audio_path != "":
+		var stream := RemoteContent.load_audio(audio_path)
+		if stream != null:
+			_voice.stream = stream
+			_voice.play(_position)
+			_use_audio = true
 
 	_video.visible = _use_video
 	_still.visible = _use_still

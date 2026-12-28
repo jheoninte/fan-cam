@@ -512,7 +512,7 @@ func _apply_observation_choice(ep: Dictionary, opt: Dictionary) -> void:
 	})
 
 	var focus_still := str(opt.get("focus_still", ""))
-	if focus_still != "" and ResourceLoader.exists(focus_still):
+	if focus_still != "" and RemoteContent.resolve_local_or_res(focus_still) != "":
 		var focus_clip := ep.duplicate(true)
 		focus_clip["still"] = focus_still
 		focus_clip["stills"] = [{"path": focus_still, "at": 0.0, "zoom": 1.12}]
