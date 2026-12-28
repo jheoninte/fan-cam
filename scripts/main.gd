@@ -1,5 +1,5 @@
 extends Control
-## Root shell: clean top brand bar + active screen + 4-tab bottom navigation bar.
+## Root shell: broadcast top bar + animated screen transitions + native iOS-style bottom tab bar.
 
 const SCREENS := {
 	"watch": preload("res://scripts/ui/watch_screen.gd"),
@@ -9,17 +9,19 @@ const SCREENS := {
 }
 
 const NAV_ITEMS := [
-	["watch", "LIVE"],
-	["channels", "채널·편성"],
-	["archive", "아카이브"],
-	["account", "구독·설정"],
+	["watch", "◉", "LIVE"],
+	["channels", "▦", "채널"],
+	["archive", "▤", "아카이브"],
+	["account", "◎", "설정"],
 ]
 
 var _content_slot: Control
 var _nav_bar: HBoxContainer
 var _current: ScreenBase
 var _current_name := ""
+var _current_idx := 0
 var _veil: ColorRect
+var _live_dot: ColorRect
 
 
 func _ready() -> void:
@@ -39,26 +41,40 @@ func _ready() -> void:
 	shell.add_child(top_pad)
 
 	var hdr := PanelContainer.new()
-	hdr.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.BG, Color.TRANSPARENT, 0, 16, 8, 0))
+	var hdr_sb := UiKit.style_box(Color(0.03, 0.04, 0.06, 0.96), Color(1, 1, 1, 0.06), 0, 16, 10, 0)
+	hdr_sb.border_width_bottom = 1
+	hdr.add_theme_stylebox_override("panel", hdr_sb)
 	shell.add_child(hdr)
 
 	var hdr_row := HBoxContainer.new()
 	hdr_row.add_theme_constant_override("separation", 8)
+	hdr_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	hdr.add_child(hdr_row)
 
-	var brand := UiKit.mono_label("PARALLEL TV", 23, UiKit.CYAN)
+	_live_dot = ColorRect.new()
+	_live_dot.color = UiKit.LIVE
+	_live_dot.custom_minimum_size = Vector2(9, 9)
+	_live_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	hdr_row.add_child(_live_dot)
+
+	var brand := UiKit.mono_label("PARALLEL TV", 22, Color.WHITE)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr_row.add_child(brand)
 
-	hdr_row.add_child(UiKit.pill_badge("AI 가상 관찰 채널", UiKit.CARD_HI, UiKit.TEXT_DIM, 13))
+	hdr_row.add_child(UiKit.pill_badge("AI 픽션 채널", Color(UiKit.CARD_HI, 0.92), UiKit.TEXT_DIM, 12))
 
 	_content_slot = Control.new()
 	_content_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_content_slot.clip_contents = true
 	shell.add_child(_content_slot)
 
 	var nav_wrap := PanelContainer.new()
-	nav_wrap.add_theme_stylebox_override("panel",
-		UiKit.style_box(UiKit.SURFACE, UiKit.BORDER, 0, 10, 8, 1))
+	var nav_sb := UiKit.style_box(Color(0.045, 0.058, 0.085, 0.97), Color(1, 1, 1, 0.09), 0, 8, 6, 0)
+	nav_sb.border_width_top = 1
+	nav_sb.shadow_color = Color(0, 0, 0, 0.45)
+	nav_sb.shadow_size = 14
+	nav_sb.shadow_offset = Vector2(0, -3)
+	nav_wrap.add_theme_stylebox_override("panel", nav_sb)
 	shell.add_child(nav_wrap)
 
 	var nav_col := VBoxContainer.new()
@@ -66,7 +82,7 @@ func _ready() -> void:
 	nav_wrap.add_child(nav_col)
 
 	_nav_bar = HBoxContainer.new()
-	_nav_bar.add_theme_constant_override("separation", 6)
+	_nav_bar.add_theme_constant_override("separation", 4)
 	nav_col.add_child(_nav_bar)
 
 	var bot_pad := Control.new()
@@ -89,20 +105,48 @@ func _ready() -> void:
 		_show_ai_fiction_disclaimer()
 
 
+func _process(_delta: float) -> void:
+	if _live_dot != null:
+		_live_dot.modulate.a = 0.45 + 0.55 * (0.5 + 0.5 * sin(Time.get_ticks_msec() / 360.0))
+
+
+func _nav_index_of(screen_name: String) -> int:
+	for i in NAV_ITEMS.size():
+		if str(NAV_ITEMS[i][0]) == screen_name:
+			return i
+	return 0
+
+
 func go(screen_name: String) -> void:
 	if not SCREENS.has(screen_name):
 		return
+	var next_idx := _nav_index_of(screen_name)
+	var dir := 1.0 if next_idx >= _current_idx else -1.0
+	var is_first := _current == null
+
 	if _current:
-		_current.queue_free()
+		var old := _current
+		old.queue_free()
+
 	_current_name = screen_name
+	_current_idx = next_idx
 	Analytics.log_event("tab_open", {"tab": screen_name})
 	_current = SCREENS[screen_name].new()
 	_current.navigate.connect(go)
 	_current.request_paywall.connect(_open_paywall)
 	_current.request_play_archive.connect(_play_archive_from_list)
 	_content_slot.add_child(_current)
+
+	if not is_first:
+		_current.modulate.a = 0.0
+		_current.position.x = dir * 28.0
+		var tw := _current.create_tween()
+		tw.set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_current, "modulate:a", 1.0, 0.20)
+		tw.tween_property(_current, "position:x", 0.0, 0.22)
+		_channel_veil()
+
 	_rebuild_nav()
-	_channel_veil()
 
 
 func _rebuild_nav() -> void:
@@ -110,24 +154,53 @@ func _rebuild_nav() -> void:
 		c.queue_free()
 	for item in NAV_ITEMS:
 		var sid: String = item[0]
-		var label_txt: String = item[1]
+		var icon_txt: String = item[1]
+		var label_txt: String = item[2]
 		var active := sid == _current_name
-		var b := Button.new()
-		b.text = label_txt
-		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.custom_minimum_size = Vector2(0, 50)
-		b.add_theme_font_size_override("font_size", 17)
-		if active:
-			b.add_theme_stylebox_override("normal", UiKit.style_box(Color(UiKit.CYAN, 0.18), UiKit.CYAN, 12, 6, 8, 1))
-			b.add_theme_color_override("font_color", Color.WHITE)
-		else:
-			b.add_theme_stylebox_override("normal", UiKit.style_box(Color.TRANSPARENT, Color.TRANSPARENT, 12, 6, 8, 0))
-			b.add_theme_color_override("font_color", UiKit.TEXT_DIM)
-		b.pressed.connect(func():
+
+		var btn := Button.new()
+		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		btn.custom_minimum_size = Vector2(0, 56)
+		btn.add_theme_stylebox_override("normal", UiKit.style_box(
+			Color(UiKit.CYAN, 0.11) if active else Color.TRANSPARENT,
+			Color.TRANSPARENT, 14, 4, 4, 0
+		))
+		btn.add_theme_stylebox_override("hover", UiKit.style_box(Color(1, 1, 1, 0.05), Color.TRANSPARENT, 14, 4, 4, 0))
+		btn.add_theme_stylebox_override("pressed", UiKit.style_box(Color(UiKit.CYAN, 0.18), Color.TRANSPARENT, 14, 4, 4, 0))
+
+		var col := VBoxContainer.new()
+		col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		col.alignment = BoxContainer.ALIGNMENT_CENTER
+		col.add_theme_constant_override("separation", 2)
+		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		btn.add_child(col)
+
+		var ind := ColorRect.new()
+		ind.custom_minimum_size = Vector2(22, 3)
+		ind.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		ind.color = UiKit.CYAN if active else Color.TRANSPARENT
+		ind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(ind)
+
+		var ic := UiKit.label(icon_txt, 17, UiKit.CYAN if active else UiKit.TEXT_MUTE, false)
+		ic.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(ic)
+
+		var lb := UiKit.label(label_txt, 12, Color.WHITE if active else UiKit.TEXT_DIM, false)
+		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		col.add_child(lb)
+
+		UiKit.attach_press_fx(btn, 0.93)
+		btn.pressed.connect(func():
+			if sid == _current_name:
+				return
 			Sfx.play("click")
+			Haptics.play("tap")
 			go(sid)
 		)
-		_nav_bar.add_child(b)
+		_nav_bar.add_child(btn)
 
 
 func _open_paywall(context: Dictionary) -> void:
@@ -155,12 +228,10 @@ func _watch_ad_for_channel(channel_id: String) -> void:
 	)
 
 
-## Lets Analytics compare paying and free viewers.
 func _update_plan_property() -> void:
 	Analytics.set_user_property("plan", "paid" if Store.has_paid_pass() else "free")
 
 
-## The watch screen updates itself; rebuilding it would restart the video.
 func _on_entitlements_changed() -> void:
 	_update_plan_property()
 	if _current_name != "watch":
@@ -185,12 +256,12 @@ func _channel_veil() -> void:
 		add_child(_veil)
 	var mat := _veil.material as ShaderMaterial
 	var tw := create_tween()
-	tw.tween_method(func(a: float): mat.set_shader_parameter("amount", a), 0.18, 0.0, 0.18)
+	tw.tween_method(func(a: float): mat.set_shader_parameter("amount", a), 0.14, 0.0, 0.16)
 
 
 func _show_ai_fiction_disclaimer() -> void:
 	var overlay := ColorRect.new()
-	overlay.color = Color(0, 0, 0, 0.82)
+	overlay.color = Color(0, 0, 0, 0.84)
 	overlay.z_index = 120
 	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	add_child(overlay)
@@ -201,7 +272,7 @@ func _show_ai_fiction_disclaimer() -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(600, 0)
-	panel.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.SURFACE, UiKit.CYAN, 20, 26, 26, 1))
+	panel.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.SURFACE, UiKit.CYAN, 22, 26, 26, 1, 20))
 	center.add_child(panel)
 
 	var box := VBoxContainer.new()

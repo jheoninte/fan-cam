@@ -86,8 +86,16 @@ func _rebuild() -> void:
 					12
 				))
 
-			box.add_child(UiKit.label(str(ep.get("title", "")), 20, UiKit.TEXT))
-			box.add_child(UiKit.label(str(ep.get("desc", "")), 15, UiKit.TEXT_DIM))
+			var row := HBoxContainer.new()
+			row.add_theme_constant_override("separation", 12)
+			box.add_child(row)
+			row.add_child(UiKit.thumb_frame(str(ep.get("still", "")), 124, 72, 10))
+			var tcol := VBoxContainer.new()
+			tcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			tcol.add_theme_constant_override("separation", 4)
+			row.add_child(tcol)
+			tcol.add_child(UiKit.label(str(ep.get("title", "")), 18, UiKit.TEXT))
+			tcol.add_child(UiKit.label(str(ep.get("desc", "")), 13, UiKit.TEXT_DIM))
 			var btn := UiKit.button("다시보기 재생" if ch_unlocked else "아카이브 열기", 42)
 			var ep_copy: Dictionary = ep
 			btn.pressed.connect(func():
