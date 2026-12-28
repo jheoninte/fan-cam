@@ -7,7 +7,7 @@ signal sync_started
 signal sync_finished(ok: bool, message: String, added_count: int)
 signal asset_ready(path: String)
 
-const DEFAULT_MANIFEST_URL := ""
+const DEFAULT_MANIFEST_URL := "https://parallel-tv-content.pages.dev/manifest.json"
 
 var manifest_url := DEFAULT_MANIFEST_URL
 var content_dir := "user://content"

@@ -1,7 +1,8 @@
 # PARALLEL TV 원격 콘텐츠
 
 앱 업데이트(App Store 재심사) 없이 신규 에피소드·스틸·음성을 추가하는 폴더입니다.
-이 폴더의 내용은 배포되면 누구나 볼 수 있습니다.
+`main`에 병합되면 Cloudflare Pages 프로젝트 `parallel-tv-content`가 https://parallel-tv-content.pages.dev 에 자동 배포합니다.
+배포된 내용은 누구나 볼 수 있습니다.
 
 ## 에피소드 추가
 1. `stills/`에 `.jpg` 스틸, `audio/`에 `.ogg`(권장) 또는 `.wav`/`.mp3` 음성을 넣습니다.
