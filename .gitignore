@@ -5,3 +5,11 @@ build/
 assets/video/_placeholder/
 assets/raw/
 *.tmp
+
+# AdMob native binaries, downloaded by the plugin on the first --import
+addons/admob/ios/bin/
+addons/admob/android/bin/
+addons/admob/downloads/
+
+# From the Firebase console; put it in ios/plugins/firebase/ (public repo)
+GoogleService-Info.plist

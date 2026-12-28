@@ -74,6 +74,7 @@ func _ready() -> void:
 						"title": "아카이브 시청 권한 필요",
 						"desc": str(ep_copy.get("title", "")),
 						"product_id": "archive_s1",
+						"channel_id": cid,
 					})
 			)
 			box.add_child(btn)

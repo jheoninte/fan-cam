@@ -16,8 +16,11 @@ const FOREVER := 0
 const RENEWAL_GRACE := 24 * 3600
 ## Access for a paid subscription whose receipt has not been written yet.
 const PROVISIONAL_SECONDS := 3 * 24 * 3600
+## Free viewing of one channel after a rewarded ad.
+const AD_PASS_SECONDS := 30 * 60
 
 var _owned: Dictionary = {}  # product_id -> end of access (Unix time) or FOREVER
+var _ad_passes: Dictionary = {}  # channel_id -> end of free viewing (Unix time)
 var _prices: Dictionary = {}  # store_id -> price text in the buyer's currency
 var _cfg := ConfigFile.new()
 var _iap: Object = null
@@ -30,6 +33,7 @@ var _restoring := false
 func _ready() -> void:
 	if _cfg.load(PATH) == OK:
 		_owned = _cfg.get_value("store", "entitlements", {})
+		_ad_passes = _cfg.get_value("store", "ad_passes", {})
 	if Engine.has_singleton("InAppStore"):
 		# Deferred: ChannelManager loads the product list after this autoload.
 		_connect_store.call_deferred(Engine.get_singleton("InAppStore"))
@@ -52,8 +56,22 @@ func has_channel_access(channel: Dictionary) -> bool:
 		return true
 	if _is_active("sub_premium") or _is_active("sub_all"):
 		return true
+	if _now() < int(_ad_passes.get(str(channel.get("id", "")), 0)):
+		return true
 	var pid := str(channel.get("product_id", ""))
 	return pid == "" or _is_active(pid)
+
+
+## Opens a channel for AD_PASS_SECONDS after a rewarded ad.
+func grant_ad_pass(channel_id: String) -> void:
+	_ad_passes[channel_id] = _now() + AD_PASS_SECONDS
+	_save()
+	entitlements_changed.emit()
+
+
+## True for buyers of any product; they see no automatic ads.
+func has_paid_pass() -> bool:
+	return _owned.keys().any(_is_active)
 
 
 func has_archive_access() -> bool:
@@ -75,6 +93,7 @@ func price_label(product: Dictionary) -> String:
 func buy(product_id: String) -> void:
 	if product_id == "free":
 		return
+	Analytics.log_event("purchase_start", {"product": product_id})
 	if _iap:
 		if _products_ready:
 			_purchase(product_id)
@@ -101,6 +120,7 @@ func restore() -> void:
 func debug_reset() -> void:
 	if OS.is_debug_build():
 		_owned.clear()
+		_ad_passes.clear()
 		_save()
 		entitlements_changed.emit()
 
@@ -197,7 +217,7 @@ func _on_restore(event: Dictionary) -> void:
 		"completed":
 			if _restoring:
 				_restoring = false
-				var any := _owned.keys().any(_is_active)
+				var any := has_paid_pass()
 				restore_finished.emit(any, "구매 내역을 복원했습니다." if any else "복원할 구매 내역이 없습니다.")
 		"error":
 			if _restoring:
@@ -254,4 +274,5 @@ func _product_by_store_id(store_id: String) -> Dictionary:
 
 func _save() -> void:
 	_cfg.set_value("store", "entitlements", _owned)
+	_cfg.set_value("store", "ad_passes", _ad_passes)
 	_cfg.save(PATH)

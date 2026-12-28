@@ -32,12 +32,35 @@ git push -u origin main
 
 ## iOS 빌드
 
+처음 한 번: Firebase 콘솔(프로젝트 `parallel-tv-7ad16`)에서 `GoogleService-Info.plist`를 받아 `ios/plugins/firebase/`에 둡니다. 공개 저장소라 git에는 넣지 않으며, 없으면 내보내기가 실패합니다.
+
 ```bash
-mkdir -p build/ios
-/Applications/Godot.app/Contents/MacOS/Godot --headless --path . --export-release iOS build/ios/fancam.ipa
+mkdir -p build/ios && touch build/.gdignore
+GODOT=/Applications/Godot.app/Contents/MacOS/Godot
+$GODOT --headless --path . --import          # 첫 실행 때 AdMob 네이티브 파일을 받습니다
+$GODOT --headless --path . --export-release iOS build/ios/fancam.ipa
+python3 tools/ios_add_firebase_spm.py build/ios
 open build/ios/fancam.xcodeproj
 ```
 
-내보내기는 Xcode 프로젝트까지만 만듭니다. 서명, 실기기 실행, 업로드는 Xcode에서 합니다.
+내보내기는 Xcode 프로젝트까지만 만듭니다. 서명, 실기기 실행, 업로드는 Xcode에서 합니다. 업로드할 때마다 `export_presets.cfg`의 `application/version`을 올립니다.
 
-결제 로직 테스트: `godot --headless --path . res://tests/test_store.tscn`
+**App Store 제출용 빌드는 `export_presets.cfg`의 `custom_features`에서 `test_ads`를 지우고 내보내야 합니다.** 이 값이 있으면 Google 테스트 광고만 나오고 수익이 생기지 않습니다. TestFlight에서는 실제 광고를 누르면 AdMob 정책 위반이 될 수 있어 켜 둡니다.
+
+결제와 광고 규칙 테스트: `godot --headless --path . res://tests/test_store.tscn`
+
+## 광고와 이용 기록
+
+- 보상형 광고: 잠긴 채널의 구독 화면에서 광고를 끝까지 보면 그 채널이 30분 열립니다.
+- 전면 광고: 다시보기가 끝난 뒤, 5분에 한 번까지만 나옵니다. 이용권 구매자에게는 나오지 않습니다.
+- 추적 동의 창(ATT)은 첫 광고 직전에 뜹니다.
+
+| 이벤트 | 알 수 있는 것 |
+| --- | --- |
+| `clip_watch` | 채널, 장면, 실시간/다시보기, 시청 초, 끝까지 봤는지 |
+| `observation_choice` | 채널, 장면, 고른 관찰 선택지 |
+| `tab_open`, `cast_open` | 자주 쓰는 화면, 관심 받는 출연진 |
+| `paywall_open`, `purchase_start`, `purchase_result`, `restore_result` | 구독 화면에서 구매까지 어디서 이탈하는지 |
+| `ad_pass_result`, `ad_shown`, `ad_load_failed`, `ad_show_failed` | 광고 시청 여부와 광고 오류 |
+
+사용자 속성 `plan`(`paid`/`free`)으로 구매자와 무료 이용자를 나눠 볼 수 있습니다. 이름이나 화면의 글 같은 개인정보는 보내지 않습니다. 앱 충돌은 Crashlytics로 들어옵니다.

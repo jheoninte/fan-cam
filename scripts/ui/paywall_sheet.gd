@@ -3,6 +3,7 @@ extends Control
 ## Modal bottom-sheet paywall shown when tapping a locked channel or archive pack.
 
 signal dismissed
+signal ad_requested(channel_id: String)
 
 var _context: Dictionary = {}
 
@@ -45,6 +46,15 @@ func _ready() -> void:
 
 	box.add_child(UiKit.label(str(_context.get("title", "구독으로 채널 열기")), 25, UiKit.TEXT))
 	box.add_child(UiKit.label(str(_context.get("desc", "원하는 이용권을 선택하면 바로 시청할 수 있습니다.")), 18, UiKit.TEXT_DIM))
+
+	var ad_channel := str(_context.get("channel_id", ""))
+	if ad_channel != "" and Ads.available():
+		var ad_btn := UiKit.button("광고 보고 이 채널 %d분 무료 시청" % (Store.AD_PASS_SECONDS / 60), 54, UiKit.CYAN)
+		ad_btn.pressed.connect(func():
+			ad_requested.emit(ad_channel)
+			_close()
+		)
+		box.add_child(ad_btn)
 
 	var target_pid := str(_context.get("product_id", ""))
 	for p in ChannelManager.products:

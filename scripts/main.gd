@@ -74,8 +74,15 @@ func _ready() -> void:
 	nav_col.add_child(bot_pad)
 
 	Store.entitlements_changed.connect(_on_entitlements_changed)
-	Store.purchase_finished.connect(func(_pid: String, ok: bool, message: String): _toast_result(ok, message))
-	Store.restore_finished.connect(_toast_result)
+	Store.purchase_finished.connect(func(pid: String, ok: bool, message: String):
+		Analytics.log_event("purchase_result", {"product": pid, "ok": ok})
+		_toast_result(ok, message)
+	)
+	Store.restore_finished.connect(func(ok: bool, message: String):
+		Analytics.log_event("restore_result", {"ok": ok})
+		_toast_result(ok, message)
+	)
+	_update_plan_property()
 
 	go("watch")
 	if not Settings.disclaimer_seen:
@@ -88,6 +95,7 @@ func go(screen_name: String) -> void:
 	if _current:
 		_current.queue_free()
 	_current_name = screen_name
+	Analytics.log_event("tab_open", {"tab": screen_name})
 	_current = SCREENS[screen_name].new()
 	_current.navigate.connect(go)
 	_current.request_paywall.connect(_open_paywall)
@@ -125,11 +133,36 @@ func _rebuild_nav() -> void:
 func _open_paywall(context: Dictionary) -> void:
 	var sheet := PaywallSheet.new()
 	sheet.setup(context)
+	sheet.ad_requested.connect(_watch_ad_for_channel)
 	add_child(sheet)
+	Analytics.log_event("paywall_open", {
+		"product": context.get("product_id", ""),
+		"channel": context.get("channel_id", ""),
+	})
+
+
+func _watch_ad_for_channel(channel_id: String) -> void:
+	Ads.show_rewarded(func(result: String) -> void:
+		Analytics.log_event("ad_pass_result", {"channel": channel_id, "result": result})
+		match result:
+			"rewarded":
+				Store.grant_ad_pass(channel_id)
+				_toast_result(true, "%d분 동안 이 채널을 무료로 볼 수 있습니다." % (Store.AD_PASS_SECONDS / 60))
+			"skipped":
+				_toast_result(false, "광고를 끝까지 봐야 채널이 열립니다.")
+			_:
+				_toast_result(false, "지금은 볼 수 있는 광고가 없습니다. 잠시 후 다시 시도해 주세요.")
+	)
+
+
+## Lets Analytics compare paying and free viewers.
+func _update_plan_property() -> void:
+	Analytics.set_user_property("plan", "paid" if Store.has_paid_pass() else "free")
 
 
 ## The watch screen updates itself; rebuilding it would restart the video.
 func _on_entitlements_changed() -> void:
+	_update_plan_property()
 	if _current_name != "watch":
 		go(_current_name)
 
