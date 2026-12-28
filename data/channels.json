@@ -50,10 +50,10 @@
       "id": "ch01",
       "number": "CH.01",
       "name": "TOKYO HOUSE",
-      "tagline": "6명의 가상 주민이 살아가는 도쿄 셰어하우스",
+      "tagline": "각자의 금지된 이중생활과 치명적 비밀을 숨긴 6인의 도쿄 셰어하우스",
       "access": "free",
       "product_id": "",
-      "theme_color": "#5fd8e6",
+      "theme_color": "#4fd1e8",
       "cameras": [
         {
           "id": "cam_a",
@@ -61,10 +61,28 @@
           "name": "1F LIVING",
           "ambient_clip": {
             "id": "ch01_amb_a",
-            "title": "거실 대기 화면",
-            "desc": "늦은 밤 도쿄 셰어하우스 1층 거실. 텔레비전 불빛만 조용히 흔들리고 있다.",
-            "duration": 20.0,
-            "video": "res://assets/video/ch01/ambient_a.ogv"
+            "title": "거실 · 소라",
+            "desc": "유명 인플루엔서 소라가 필터 없는 헝클어진 모습으로 소파에 파묻혀, 새벽마다 낯선 남자들과의 답장을 썼다 지운다.",
+            "duration": 24.0,
+            "still": "res://assets/stills/ch01/ambient_living_person.jpg",
+            "video": "res://assets/video/ch01/ambient_a.ogv",
+            "chat": [
+              {
+                "at": 2.0,
+                "user": "sora_note",
+                "text": "소라 아직 안 자네... 누구한테 톡 쓰는 거지?"
+              },
+              {
+                "at": 8.0,
+                "user": "tokyo_owl",
+                "text": "헤드폰 끼고 멍하니 있는 거 왤케 현실적이냐"
+              },
+              {
+                "at": 15.0,
+                "user": "cam_watcher",
+                "text": "주방(CAM-B)에 유이 혼자 편지 들고 있어 지금"
+              }
+            ]
           }
         },
         {
@@ -73,43 +91,330 @@
           "name": "KITCHEN & DINING",
           "ambient_clip": {
             "id": "ch01_amb_b",
-            "title": "주방 대기 화면",
-            "desc": "싱크대 위 커피 머신과 메모지. 누군가 남겨둔 컵이 식어가고 있다.",
-            "duration": 20.0,
-            "video": "res://assets/video/ch01/ambient_b.ogv"
+            "title": "주방 · 유이",
+            "desc": "대학생 유이가 밤늦게 귀가한 직후, 주방에서 뜯지 않은 크림색 봉투를 손에 든 채 불안하게 주변을 살핀다.",
+            "duration": 24.0,
+            "still": "res://assets/stills/ch01/ambient_kitchen_person.jpg",
+            "video": "res://assets/video/ch01/ambient_b.ogv",
+            "chat": [
+              {
+                "at": 2.0,
+                "user": "yui_fan",
+                "text": "잠깐 유이 손에 저 크림색 봉투 뭐야?!"
+              },
+              {
+                "at": 9.0,
+                "user": "drama_lover",
+                "text": "아무도 없을 때 꺼내본 거 보면 진짜 비밀인가 봐"
+              },
+              {
+                "at": 16.0,
+                "user": "mikan99",
+                "text": "열어볼 것 같다가 안 열어보네 숨 막힌다"
+              }
+            ]
           }
         }
       ],
       "cast": [
         {
-          "name": "하루 (Haru, 26)",
-          "role": "프리랜서 사진작가",
-          "note": "거실 소파 단골. 최근 밤늦게 외출이 잦다."
-        },
-        {
-          "name": "미나 (Mina, 24)",
-          "role": "편집 디자이너",
-          "note": "주방에서 야식을 만들며 주민들과 고민 상담을 한다."
-        },
-        {
-          "name": "렌 (Ren, 28)",
-          "role": "바텐더",
-          "note": "심야 귀가. CH.05 NIGHT CLUB과 연결된 인물."
+          "name": "유이 (Yui, 22)",
+          "role": "여대생 · 이중생활",
+          "role_detail": "낮: 도쿄 명문대 재학생 · 밤: 회원제 라운지 바 호스티스 & 비밀 스폰서 만남(파파카츠)",
+          "cam_id": "cam_b",
+          "location": "주방",
+          "status": "비밀 봉투",
+          "note": "청순한 대학생의 얼굴 뒤에, 밤마다 다른 남자의 봉투를 받는 위험한 이중생활.",
+          "portrait": "res://assets/cast/ch01/yui.jpg",
+          "tags": [
+            "여대생",
+            "이중생활",
+            "밤의 바",
+            "파파카츠",
+            "비밀 봉투"
+          ],
+          "appearance": "윤기 나는 긴 흑발 웨이브, 맑고 순진해 보이지만 어딘가 유혹적인 눈매. 낮엔 수수한 니트와 아이보리 셔츠, 밤엔 향수 냄새가 진한 실크 블라우스와 하이힐로 완전히 다른 사람이 된다.",
+          "personality": "겉으론 누구에게나 조심스럽고 예의 바른 착한 학생 같지만, 속은 계산적이고 차갑다. 사랑보다 확실한 대가와 안전장치를 믿는 현실주의자이자, 아슬아슬한 선을 타면서도 들키지 않을 자신감이 있다.",
+          "traits": [
+            "새벽 1시 이후 귀가할 때마다 씻지 않은 채 현관에서 구두와 가방을 숨긴다",
+            "주방 식탁에서 이름 없는 크림색 봉투(현금·약속 메모)를 몰래 세어 본다",
+            "거짓말하거나 초조해질 때 무의식적으로 얇은 금목걸이를 만지작거린다"
+          ],
+          "bio": "도쿄의 평범한 여대생으로 알려져 있지만, 사실 학비와 사치스러운 이중생활을 유지하기 위해 밤마다 비밀 바에 나가거나 나이 많은 스폰서들과 은밀한 만남(파파카츠)을 이어간다. 셰어하우스 주민들은 그녀가 왜 늘 늦게 들어오는지, 그 비싼 물건들이 어디서 나오는지 전혀 모른다.",
+          "watch_hook": "아무도 잠든 심야마다 주방(CAM-B)에서 뜯지 않은 크림색 봉투를 확인한다. 최근 스폰서 중 한 명이 이 셰어하우스와 연결된 인물일지도 모른다는 불길한 메모가 들어 있었다.",
+          "relationships": [
+            {
+              "name": "미나",
+              "desc": "야식을 먹다 우연히 미나에게 밤의 향수 냄새를 들킨 뒤, 묘한 침묵의 공범 관계가 형성됨"
+            },
+            {
+              "name": "렌",
+              "desc": "자신이 일하는 구역 근처 CH.05의 인물이라 마주칠 때마다 시선을 피한다"
+            }
+          ],
+          "gallery": [
+            {
+              "path": "res://assets/cast/ch01/yui.jpg",
+              "caption": "해질녘 출근 직전 · 순수함과 밤의 경계"
+            },
+            {
+              "path": "res://assets/cast/ch01/yui_night.jpg",
+              "caption": "심야 회원제 라운지 바 · 크림색 봉투와 이중생활"
+            },
+            {
+              "path": "res://assets/stills/ch01/ambient_kitchen_person.jpg",
+              "caption": "CAM-B 심야 · 현금과 메모가 든 크림색 봉투"
+            },
+            {
+              "path": "res://assets/stills/ch01/ep04_closeup_yui.jpg",
+              "caption": "EP.04 · 야식 앞, 잠시 내려놓은 가면"
+            }
+          ]
         },
         {
           "name": "소라 (Sora, 22)",
-          "role": "음대생",
-          "note": "헤드폰을 쓰고 거실 테이블에서 작곡 중."
+          "role": "유명 인플루엔서",
+          "role_detail": "SNS 팔로워 42만 라이프스타일·뷰티 인플루엔서 (현실에선 찌질하고 방탕한 백수형)",
+          "cam_id": "cam_a",
+          "location": "거실",
+          "status": "늦은 밤 톡",
+          "note": "화면 속 42만 팔로워 여신, 현실은 필터빨에 기대어 문란하게 무너지는 반전녀.",
+          "portrait": "res://assets/cast/ch01/sora.jpg",
+          "tags": [
+            "42만 인플루엔서",
+            "필터빨",
+            "낮밤 갭",
+            "문란한 사생활"
+          ],
+          "appearance": "사진 속에선 완벽한 소두·애쉬 실버 단발의 청초한 여신이지만, 현실 거실에선 며칠 안 감은 머리, 늘어진 차콜 니트, 다크서클과 흐트러진 자세로 소파에 파묻혀 있다. 다만 묘하게 위태로운 색기만은 숨겨지지 않는다.",
+          "personality": "카메라 앞에선 애교 넘치고 자존감 높은 척하지만, 실제로는 인정욕구에 굶주려 자존감이 바닥이다. 외로움을 참지 못해 아무에게나 쉽게 마음을 열고, 그 공허함을 가벼운 만남과 새벽 연락으로 채운다.",
+          "traits": [
+            "셀카 한 장에 필터 앱을 3번씩 돌리며 2시간 가까이 보정한다",
+            "거실 소파에 누워 이름도 저장 안 된 남자들에게 새벽마다 답장을 썼다 지운다",
+            "현실에서 무시당하면 더 자극적인 사진이나 충동적인 만남으로 도피한다"
+          ],
+          "bio": "SNS에서는 '도쿄에서 가장 힙하고 럭셔리한 20대'로 불리는 인기 인플루엔서. 하지만 셰어하우스에서의 실체는 보정 없이는 외출도 꺼리는 찌질하고 게으른 생활인에 가깝다. 협찬과 조회수에 매달리면서 밤마다 낯선 상대들과의 가볍고 문란한 연락으로 불안감을 달랜다.",
+          "watch_hook": "거실 소파(CAM-A)에서 휴대폰 알림이 쉴 새 없이 울린다. 팔로워들이 알면 그대로 나락으로 떨어질 사적인 사진과 문자가, 지금 이 순간에도 그녀의 손끝에서 오가고 있다.",
+          "relationships": [
+            {
+              "name": "하루",
+              "desc": "필터 없는 자신의 진짜 민낯과 가장 추한 순간을 몰래 지켜보는 듯해 소름 돋아한다"
+            },
+            {
+              "name": "렌",
+              "desc": "관심을 끌기 위해 먼저 다가갔지만 매번 여유롭게 선을 그어버려 더 집착 중"
+            }
+          ],
+          "gallery": [
+            {
+              "path": "res://assets/cast/ch01/sora.jpg",
+              "caption": "보정 끝난 피드 밖 · 새벽의 진짜 소라"
+            },
+            {
+              "path": "res://assets/cast/ch01/sora_raw.jpg",
+              "caption": "필터 OFF 새벽 3시 · 아무에게도 안 보여주는 민낯"
+            },
+            {
+              "path": "res://assets/stills/ch01/ambient_living_person.jpg",
+              "caption": "CAM-A 심야 · 소파 구석, 끝없는 새벽 톡"
+            }
+          ]
+        },
+        {
+          "name": "미나 (Mina, 27)",
+          "role": "외국계 대기업 커리어우먼",
+          "role_detail": "도쿄 외국계 대기업 마케팅 팀장 (기혼 상사와 비밀 불륜 관계)",
+          "cam_id": "cam_b",
+          "location": "주방",
+          "status": "야식 준비",
+          "note": "완벽한 커리어우먼의 가면 뒤, 회사 기혼 상사와 아슬아슬한 불륜을 이어가는 여자.",
+          "portrait": "res://assets/cast/ch01/mina.jpg",
+          "tags": [
+            "외국계 팀장",
+            "금테 안경",
+            "비밀 불륜",
+            "지적인 색기"
+          ],
+          "appearance": "매끈하게 넘긴 밤색 긴 머리, 얇은 금테 안경과 버건디 립, 몸의 선이 은근히 드러나는 블랙 실크 목폴라. 회사에서도 집에서도 빈틈없어 보이지만, 술 한 잔이 들어가면 흐트러지는 눈빛이 치명적이다.",
+          "personality": "철저하게 이성적이고 우아한 어른인 척하지만, 사실은 '절대 가지면 안 되는 것'에 끌리는 위험한 욕망을 숨기고 있다. 죄책감과 스릴 사이를 오가며 자기 자신을 합리화하는 데 익숙하다.",
+          "traits": [
+            "전화벨이 울릴 때 액정 화면을 엎어 두고 반드시 베란다나 주방 구석으로 이동한다",
+            "와인·위스키를 마시면 목소리가 낮아지고, 상대에게 도발적인 질문을 던진다",
+            "다른 주민들의 비밀을 알수록 자신의 죄책감이 옅어진다고 여긴다"
+          ],
+          "bio": "억대 연봉과 화려한 커리어를 거머쥔 외국계 대기업의 에이스. 남들이 부러워하는 완벽한 일상이지만, 실제로는 같은 회사 유부남 임원과 1년 넘게 은밀한 불륜을 이어가고 있다. 퇴근 후 텅 빈 감정을 숨기기 위해 셰어하우스 주방에서 라멘을 끓이며 남들의 비밀을 훔쳐듣는다.",
+          "watch_hook": "야식 라멘을 끓이던 중 갑자기 상사에게서 '오늘 밤 아내 없음, 나와'라는 메시지가 도착한다. 동시에 유이의 비밀 봉투가 그 상사와 얽혀 있다는 사실을 아직 모른다.",
+          "relationships": [
+            {
+              "name": "유이",
+              "desc": "유이의 이중생활을 눈치챘지만, 자신도 떳떳하지 못해 서로를 건드리지 못하는 미묘한 연대"
+            },
+            {
+              "name": "켄지",
+              "desc": "자신의 통화 패턴과 귀가 시간을 이미 읽고 있는 것 같아 가장 경계하는 상대"
+            }
+          ],
+          "gallery": [
+            {
+              "path": "res://assets/cast/ch01/mina.jpg",
+              "caption": "퇴근 후 한 잔 · 안경 너머의 위험한 미소"
+            },
+            {
+              "path": "res://assets/cast/ch01/mina_affair.jpg",
+              "caption": "호텔 라운지 부스 · 기혼 상사의 은밀한 연락"
+            },
+            {
+              "path": "res://assets/stills/ch01/ep04_ramen.jpg",
+              "caption": "EP.04 · 심야 주방, 비밀이 스며든 라멘"
+            },
+            {
+              "path": "res://assets/stills/ch01/ep01_memo.jpg",
+              "caption": "EP.01 · 아침 식탁 위, 침묵의 관찰자"
+            }
+          ]
         },
         {
           "name": "켄지 (Kenji, 30)",
-          "role": "스타트업 개발자",
-          "note": "냉장고 음식 도난 사건의 범인을 찾고 있다."
+          "role": "정체불명 해커",
+          "role_detail": "소속·과거·진짜 이름조차 불명확한 미스터리 해커",
+          "cam_id": "cam_a",
+          "location": "거실",
+          "status": "쪽지 추리",
+          "note": "과거도 목적도 베일에 싸인 해커. 어째서 이 셰어하우스에 숨어들었는지 아무도 모른다.",
+          "portrait": "res://assets/cast/ch01/kenji.jpg",
+          "tags": [
+            "미스터리 해커",
+            "과거 불명",
+            "침묵의 감시자",
+            "위험한 어른"
+          ],
+          "appearance": "날카로운 턱선, 도쿄 야경을 등진 차콜 캐시미어 터틀넥과 미니멀 스틸 워치. 늘 완벽하게 정돈돼 있어 평범한 엘리트 직장인처럼 보이지만, 어둠 속에서 모니터 빛을 받을 때의 눈빛은 전혀 다른 세계의 사람 같다.",
+          "personality": "말을 아끼고 감정을 거의 드러내지 않는다. 누구 편인지, 무슨 생각을 하는지 도무지 읽히지 않으며, 필요할 때만 정확하고 서늘한 한마디로 상대의 정곡을 찌른다.",
+          "traits": [
+            "주민 6명 전원의 와이파이 접속 로그와 귀가 패턴을 말없이 파악해 둔다",
+            "개인 노트북 화면은 절대 다른 사람에게 보이지 않게 각도를 틀어둔다",
+            "정체 모를 번호로 오는 암호화된 메시지를 확인한 직후 표정이 미세하게 굳는다"
+          ],
+          "bio": "명함에는 평범한 프리랜서 엔지니어라 적혀 있지만, 실제로는 국가·기업 보안망을 넘나드는 실력의 해커다. 왜 하필 이 셰어하우스에 들어왔는지, 과거에 어떤 사건과 얽혀 있는지, 누구를 찾고 있는지 — 그 무엇 하나 밝혀진 것이 없다.",
+          "watch_hook": "아침 식탁에 남겨진 노란 쪽지를 본 순간, 자신이 감시 대상이 되었을 가능성을 직감했다. 그가 이 집 카메라와 네트워크를 뚫고 보고 있는 진짜 '표적'은 누구일까?",
+          "relationships": [
+            {
+              "name": "미나",
+              "desc": "서로의 이중적인 얼굴을 가장 먼저 눈치챈 위험한 침묵의 라이벌"
+            },
+            {
+              "name": "유이",
+              "desc": "가장 복잡한 기록이 남아 있는 인물. 이유는 알 수 없지만 유독 그녀의 동선을 지워주기도 한다"
+            }
+          ],
+          "gallery": [
+            {
+              "path": "res://assets/cast/ch01/kenji.jpg",
+              "caption": "블루아워 · 도쿄 야경 앞, 정체불명의 남자"
+            },
+            {
+              "path": "res://assets/cast/ch01/kenji_hacker.jpg",
+              "caption": "암실 모니터 · 정체불명의 네트워크 추적"
+            },
+            {
+              "path": "res://assets/stills/ch01/ep01_memo.jpg",
+              "caption": "EP.01 · 노란 쪽지 앞에서 멈춘 시선"
+            },
+            {
+              "path": "res://assets/stills/ch01/ep01_closeup_note.jpg",
+              "caption": "EP.01 클로즈업 · 해독 중인 단서"
+            }
+          ]
         },
         {
-          "name": "유이 (Yui, 25)",
-          "role": "플로리스트",
-          "note": "새로 입주한 6번째 멤버. 비밀 편지를 숨기고 있다."
+          "name": "하루 (Haru, 26)",
+          "role": "관음적 포토그래퍼",
+          "role_detail": "겉: 언더그라운드 필름 작가 · 속: 금지된 순간을 은밀히 포착하는 위험한 집착자",
+          "cam_id": "",
+          "location": "외출 중",
+          "status": "심야 촬영",
+          "note": "허락되지 않은 사생활과 금지된 순간에 집착하는 위험하고 변태적인 성향의 작가.",
+          "portrait": "res://assets/cast/ch01/haru.jpg",
+          "tags": [
+            "금지된 촬영",
+            "필름 암실",
+            "관음 성향",
+            "위태로운 예술가"
+          ],
+          "appearance": "눈을 덮는 젖은 듯한 울프컷 흑발, 퇴폐적이고 끈적한 시선. 낡은 블랙 가죽 재킷과 실버 링, 가슴에 걸린 클래식 필름 카메라가 도쿄 뒷골목의 어둠과 묘하게 어우러져 불온한 매력을 풍긴다.",
+          "personality": "겉으론 무심하고 말수 적은 아티스트지만, 사람이 가장 무방비하게 무너지는 순간·부끄러워하는 표정·숨기고 싶은 사생활을 엿보는 데 병적인 흥분을 느낀다. 죄의식보다 '기록하고 싶다'는 충동이 앞서는 위험한 성격.",
+          "traits": [
+            "디지털 대신 흔적이 남지 않는 수동 필름 카메라만 고집한다",
+            "방 안의 암실에는 절대 누구도 들이지 않으며, 문이 항상 잠겨 있다",
+            "누군가 방심하고 있는 뒷모습이나 문틈 너머의 그림자를 보면 반사적으로 셔터를 누른다"
+          ],
+          "bio": "도쿄의 밤과 자극적인 언더그라운드 화보로 이름을 알린 필름 포토그래퍼. 하지만 그의 진짜 취미는 모델이 아니라, '카메라를 의식하지 못한 타인의 은밀하고 금지된 순간'을 몰래 필름에 가두는 것이다. 이 셰어하우스에 들어온 이유 역시, 가장 가까운 거리에서 5명의 비밀이 벗겨지는 순간을 수집하기 위해서다.",
+          "watch_hook": "그의 암실 붉은 조명 아래, 절대 찍혀서는 안 될 누군가의 사진들이 현상액 속에 잠겨 있다. 그 필름이 세상에 새어 나가는 순간 이 집 전체가 무너진다.",
+          "relationships": [
+            {
+              "name": "소라",
+              "desc": "필터 없는 그녀의 흐트러진 새벽 모습에 강한 집착을 보이며 몰래 기록 중"
+            },
+            {
+              "name": "렌",
+              "desc": "위험한 선을 넘지 말라는 무언의 경고를 받지만 오히려 더 흥미를 느낀다"
+            }
+          ],
+          "gallery": [
+            {
+              "path": "res://assets/cast/ch01/haru.jpg",
+              "caption": "비 젖은 뒷골목 · 금지된 피사체를 찾는 밤"
+            },
+            {
+              "path": "res://assets/cast/ch01/haru_darkroom.jpg",
+              "caption": "붉은 암실 · 금지된 필름 현상 중"
+            }
+          ]
+        },
+        {
+          "name": "렌 (Ren, 28)",
+          "role": "VIP룸 유일 출입자",
+          "role_detail": "회원제 CH.05 NIGHT CLUB 헤드 바텐더 · VIP 룸을 자유롭게 드나드는 유일한 주민",
+          "cam_id": "",
+          "location": "NIGHT CLUB",
+          "status": "출근 중",
+          "note": "비밀을 감춘 채 이 집에서 유일하게 CH.05 VIP룸을 드나드는 위험한 남자.",
+          "portrait": "res://assets/cast/ch01/ren.jpg",
+          "tags": [
+            "VIP룸 출입",
+            "블랙 실크 셔츠",
+            "치명적 비밀",
+            "CH.05 연동"
+          ],
+          "appearance": "올백으로 넘긴 흑발, 여유롭지만 어딘가 위험한 반미소. 윗단추를 푼 블랙 실크 셔츠와 소매 아래 실버 브레이슬릿이 마호가니 바의 호박색 조명 아래서 압도적인 어른의 긴장감을 만든다.",
+          "personality": "누구에게나 상냥하고 능글맞게 다가오지만, 진짜 패는 절대 보여주지 않는 완벽한 포커페이스. 타인의 약점과 욕망을 훤히 들여다보면서도 서두르지 않고 가장 치명적인 타이밍을 기다린다.",
+          "traits": [
+            "일반 회원은 문턱도 못 넘는 CH.05 최상층 VIP 룸의 마스터 키를 소지하고 있다",
+            "새벽 4시 귀가, 옷깃에 희미한 고가 향수와 위스키 잔향이 배어 있다",
+            "손님이 말하지 않은 비밀까지 첫 잔의 취향으로 꿰뚫어 맞힌다"
+          ],
+          "bio": "도쿄 정·재계와 밤의 거물들만 출입하는 회원제 시크릿 클럽 `CH.05 NIGHT CLUB`의 핵심 인물. 셰어하우스 6명 중 유일하게 그 비밀의 VIP 룸을 자유롭게 드나들며, 그곳에서 오가는 모든 거래와 치부를 가장 가까이에서 지켜본다. 정작 본인이 숨기고 있는 가장 큰 비밀은 아직 아무도 모른다.",
+          "watch_hook": "어젯밤 CH.05 VIP 룸의 CCTV 사각지대에 **이 셰어하우스 주민 중 한 명**의 흔적이 남았다. 렌은 그 진실을 조용히 주머니에 넣은 채 오늘도 아무 일 없는 듯 집으로 돌아온다.",
+          "relationships": [
+            {
+              "name": "레오나 (CH.05)",
+              "desc": "자정마다 VIP 룸 열쇠와 비밀 리스트를 주고받는 위험한 파트너"
+            },
+            {
+              "name": "유이",
+              "desc": "밤의 구역에서 스친 듯한 기시감을 느끼고 조용히 정체를 확인 중"
+            }
+          ],
+          "gallery": [
+            {
+              "path": "res://assets/cast/ch01/ren.jpg",
+              "caption": "CH.05 NIGHT CLUB · 자정의 VIP 바 카운터"
+            },
+            {
+              "path": "res://assets/cast/ch01/ren_vip.jpg",
+              "caption": "CH.05 최상층 · 유일한 VIP 룸 마스터 키"
+            }
+          ]
         }
       ],
       "schedule": [
@@ -118,29 +423,66 @@
           "cam_id": "cam_a",
           "start_time": "08:30",
           "title": "아침 커피와 사라진 메모",
-          "desc": "출근 준비 중인 켄지가 식탁 위 의문의 쪽지를 발견하고 미나에게 묻는다.",
-          "duration": 35.0,
+          "desc": "출근 준비 중인 켄지가 식탁 위 의문의 노란 쪽지를 발견하고 미나에게 묻는다.",
+          "duration": 22.0,
+          "stills": [
+            {
+              "path": "res://assets/stills/ch01/ep01_memo.jpg",
+              "at": 0.0
+            },
+            {
+              "path": "res://assets/stills/ch01/ep01_closeup_note.jpg",
+              "at": 7.5
+            },
+            {
+              "path": "res://assets/stills/ch01/ep01_memo.jpg",
+              "at": 15.0
+            }
+          ],
+          "audio": "res://assets/audio/voice/ch01_ep01_memo.wav",
           "video": "res://assets/video/ch01/ep01.ogv",
+          "subtitles": [
+            {
+              "at": 0.2,
+              "end": 4.8,
+              "text": "켄지: 미나야, 혹시 이 식탁 위에 있던 노란 쪽지 네가 쓴 거야?"
+            },
+            {
+              "at": 5.0,
+              "end": 9.0,
+              "text": "미나: 어? 아니, 난 못 봤는데. 뭐라고 적혀 있어?"
+            },
+            {
+              "at": 9.2,
+              "end": 14.0,
+              "text": "켄지: 오늘 밤 열한 시에 현관 확인하래. 이름도 안 써 있어."
+            },
+            {
+              "at": 14.3,
+              "end": 21.0,
+              "text": "미나: 설마... 유이 아닐까? 어젯밤에 늦게 들어왔던 것 같거든."
+            }
+          ],
           "chat": [
             {
-              "at": 2.0,
+              "at": 1.5,
               "user": "tokyo_owl",
               "text": "오 켄지 오늘 일찍 일어났네"
             },
             {
-              "at": 7.5,
+              "at": 6.0,
               "user": "mikan99",
               "text": "잠깐 식탁에 저 노란 쪽지 뭐야??"
             },
             {
-              "at": 14.0,
+              "at": 11.5,
               "user": "cam_watcher",
-              "text": "미나 표정 살짝 굳은 거 봤음? ㄷㄷ"
+              "text": "오늘 밤 11시 현관이라니 떡밥 떴다"
             },
             {
-              "at": 23.0,
+              "at": 16.5,
               "user": "yui_fan",
-              "text": "유이가 어젯밤에 두고 간 거 아닌가"
+              "text": "유이 어젯밤 귀가 시간 확인해봐야겠네"
             }
           ]
         },
@@ -148,80 +490,198 @@
           "id": "ep02",
           "cam_id": "cam_b",
           "start_time": "12:15",
-          "title": "냉장고 푸딩 실종 사건",
-          "desc": "점심을 먹으려던 소라가 이름 써둔 푸딩이 사라진 걸 보고 주방에서 범인을 추리한다.",
+          "title": "식탁 위 검은 카드키와 소라의 거짓말",
+          "desc": "밤늦게 냉장고를 연 소라. 하지만 그녀의 시선은 아일랜드 식탁 위 검은 호텔 카드키와 노란 쪽지에 꽂혀 있다.",
           "duration": 30.0,
+          "still": "res://assets/stills/ch01/ep02_sora_fridge.jpg",
           "video": "res://assets/video/ch01/ep02.ogv",
           "chat": [
             {
-              "at": 3.0,
-              "user": "pudding_police",
-              "text": "또 푸딩 사라졌대 ㅋㅋㅋ"
+              "at": 2.0,
+              "user": "night_owl",
+              "text": "잠깐 식탁 위에 검은 호텔 카드키 뭐야?!"
             },
             {
-              "at": 10.0,
-              "user": "ren_night",
-              "text": "새벽 3시에 렌이 먹는 거 본 사람?"
+              "at": 7.0,
+              "user": "sora_real",
+              "text": "인플루엔서 여신 필터 꺼지니까 분위기 확 다르네"
             },
             {
-              "at": 19.0,
-              "user": "shibuya_cat",
-              "text": "소라 진짜 억울해 보인다"
+              "at": 13.0,
+              "user": "detective_k",
+              "text": "저거 어제 미나가 전화했던 곳 아니야??"
             }
-          ]
+          ],
+          "stills": [
+            {
+              "path": "res://assets/stills/ch01/ep02_sora_fridge.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch01/sora_raw.jpg",
+              "at": 11.0,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/stills/ch01/ep01_closeup_note.jpg",
+              "at": 21.0,
+              "zoom": 1.12
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "소라",
+              "text": "어... 이거 누구 거지? 푸딩 꺼내려다 깜짝 놀랐네."
+            },
+            {
+              "at": 6.5,
+              "speaker": "소라",
+              "text": "식탁 위 검은 호텔 카드키... 어젯밤 톡 보낸 사람이랑 같은 로고인데."
+            },
+            {
+              "at": 16.5,
+              "speaker": "소라",
+              "text": "설마 이 집에 사는 누군가가 거길 다녀온 건가?"
+            },
+            {
+              "at": 22.5,
+              "speaker": "소라",
+              "text": "쪽지 뒷면엔 이름도 없이 방 번호 네 자리만 적혀 있어."
+            }
+          ],
+          "audio": "res://assets/audio/voice/ch01_ep02_keycard.wav"
         },
         {
           "id": "ep03",
           "cam_id": "cam_a",
           "start_time": "18:40",
-          "title": "현관 앞에 놓인 꽃다발",
-          "desc": "유이가 주인 없는 흰 백합 꽃다발을 들고 거실로 들어온다. 하루가 사진을 찍어둔다.",
-          "duration": 40.0,
+          "title": "현관 앞 백합과 복도 끝의 셔터",
+          "desc": "유이가 크림색 봉투가 꽂힌 흰 백합 꽃다발을 들고 들어오는 순간, 어두운 복도 끝에서 하루가 몰래 셔터를 누른다.",
+          "duration": 24.0,
+          "still": "res://assets/stills/ch01/ep03_yui_bouquet.jpg",
           "video": "res://assets/video/ch01/ep03.ogv",
           "chat": [
             {
-              "at": 4.0,
-              "user": "flora_ai",
-              "text": "꽃다발 카드에 이름도 없네"
+              "at": 2.0,
+              "user": "goosebumps",
+              "text": "야 뒤쪽 복도 봐!! 하루 카메라 들고 있어 소름 돋아"
             },
             {
-              "at": 12.0,
-              "user": "haru_lens",
-              "text": "하루 카메라로 바로 찍는 거 프로답다"
+              "at": 9.0,
+              "user": "yui_watch",
+              "text": "유이 꽃다발 안에 또 크림색 봉투 꽂혀 있어!!"
             },
             {
-              "at": 25.0,
-              "user": "parallel_tv",
-              "text": "CH.02 호텔 에피소드랑 이어지는 복선인가?"
+              "at": 16.0,
+              "user": "film_noir",
+              "text": "하루 암실 들어가면 진짜 뭘 인화하고 있는 걸까"
             }
-          ]
+          ],
+          "stills": [
+            {
+              "path": "res://assets/stills/ch01/ep03_yui_bouquet.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch01/yui_night.jpg",
+              "at": 8.0,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/cast/ch01/haru_darkroom.jpg",
+              "at": 15.0,
+              "zoom": 1.1
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "유이",
+              "text": "이 시간에 누가 현관 앞에 이걸 놓고 간 거지?"
+            },
+            {
+              "at": 5.5,
+              "speaker": "유이",
+              "text": "설마... 어제 바에 왔던 그 사람이 집 주소까지 알아낸 건가? 크림색 봉투가 또 꽂혀 있네."
+            },
+            {
+              "at": 14.0,
+              "speaker": "하루",
+              "text": "방심한 순간이... 역시 제일 솔직하게 찍힌다니까. 표정이 생각보다 더 재밌네, 유이."
+            }
+          ],
+          "audio": "res://assets/audio/voice/ch01_ep03_bouquet.wav"
         },
         {
           "id": "ep04",
           "cam_id": "cam_b",
           "start_time": "21:10",
           "title": "야식 라멘과 비밀 고백",
-          "desc": "미나와 유이가 단둘이 주방에서 라멘을 끓이며, 입주 전 도쿄에 온 진짜 이유를 털어놓는다.",
-          "duration": 45.0,
+          "desc": "미나와 유이가 단둘이 주방에서 라멘을 먹으며, 도쿄에 온 진짜 이유를 털어놓는다.",
+          "duration": 40.0,
+          "stills": [
+            {
+              "path": "res://assets/stills/ch01/ep04_ramen.jpg",
+              "at": 0.0
+            },
+            {
+              "path": "res://assets/stills/ch01/ep04_closeup_yui.jpg",
+              "at": 10.0
+            },
+            {
+              "path": "res://assets/stills/ch01/ambient_kitchen_person.jpg",
+              "at": 24.0
+            },
+            {
+              "path": "res://assets/stills/ch01/ep04_ramen.jpg",
+              "at": 32.0
+            }
+          ],
+          "audio": "res://assets/audio/voice/ch01_ep04_ramen.wav",
           "video": "res://assets/video/ch01/ep04.ogv",
+          "subtitles": [
+            {
+              "at": 0.2,
+              "end": 8.0,
+              "text": "미나: 유이야, 너 사실 도쿄에 온 이유가 그냥 꽃 일 때문만은 아니지?"
+            },
+            {
+              "at": 8.3,
+              "end": 18.5,
+              "text": "유이: 들켰네. 사실은... 이 셰어하우스 전 주인이 우리 언니였어."
+            },
+            {
+              "at": 18.8,
+              "end": 27.5,
+              "text": "미나: 정말? 그럼 어젯밤에 현관에 놓여 있던 백합 꽃다발도..."
+            },
+            {
+              "at": 27.8,
+              "end": 39.0,
+              "text": "유이: 응. 언니가 남긴 편지를 꼭 찾고 싶었어. 아직 비밀로 해줘."
+            }
+          ],
           "chat": [
             {
-              "at": 3.0,
+              "at": 2.5,
               "user": "midnight_ramen",
               "text": "이 시간에 라멘은 반칙이지..."
             },
             {
-              "at": 11.0,
+              "at": 10.0,
               "user": "drama_lover",
-              "text": "유이 목소리 톤 바뀐 거 봐 진지한 얘기 나온다"
-            },
-            {
-              "at": 22.0,
-              "user": "tokyo_owl",
               "text": "헐 이 셰어하우스 전 주인이 유이 언니였다고?!"
             },
             {
-              "at": 34.0,
+              "at": 21.0,
+              "user": "tokyo_owl",
+              "text": "아까 CAM-B에 있던 크림색 봉투가 그거였어?!"
+            },
+            {
+              "at": 30.0,
               "user": "mikan99",
               "text": "오늘 회차 레전드네 아카이브 저장각"
             }
@@ -231,32 +691,124 @@
           "id": "ep05",
           "cam_id": "cam_a",
           "start_time": "23:00",
-          "title": "자정 직전, 거실의 엇갈린 시선",
-          "desc": "출근 준비를 마친 렌이 거실을 지나가다 하루와 짧은 대화를 나눈다. 묘한 긴장감이 흐른다.",
-          "duration": 45.0,
+          "title": "자정 직전, 거실의 엇갈린 경고",
+          "desc": "출근 직전의 렌이 어둠 속을 지나가던 하루의 팔목을 조용히 붙잡는다. 두 사람 사이에 날 선 침묵이 흐른다.",
+          "duration": 19.0,
+          "still": "res://assets/stills/ch01/ep05_ren_haru.jpg",
           "video": "res://assets/video/ch01/ep05.ogv",
           "chat": [
             {
-              "at": 2.5,
-              "user": "night_shift",
-              "text": "렌 지금 NIGHT CLUB 출근하는 길인가"
+              "at": 2.0,
+              "user": "ren_vip",
+              "text": "렌 손목 잡는 거 미쳤다... 텐션 숨 막혀"
             },
             {
               "at": 9.0,
-              "user": "cam_watcher",
-              "text": "하루가 건넨 봉투 뭐지??"
+              "user": "tokyo_drama",
+              "text": "하루가 CH.05 VIP 룸 근처까지 갔다고?!"
             },
             {
-              "at": 18.0,
-              "user": "shibuya_cat",
-              "text": "둘이 원래 아는 사이였어??"
-            },
-            {
-              "at": 29.0,
-              "user": "parallel_tv",
-              "text": "CH.05 심야 방송으로 바로 이어지겠네"
+              "at": 15.0,
+              "user": "midnight_cam",
+              "text": "이 둘이 붙으면 진짜 큰일 날 것 같아"
             }
-          ]
+          ],
+          "stills": [
+            {
+              "path": "res://assets/stills/ch01/ep05_ren_haru.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch01/ren_vip.jpg",
+              "at": 7.0,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/cast/ch01/haru_darkroom.jpg",
+              "at": 12.5,
+              "zoom": 1.12
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "렌",
+              "text": "하루. 이 집 안에서 찍는 건 네 취미인데, 선은 넘지 마."
+            },
+            {
+              "at": 5.5,
+              "speaker": "하루",
+              "text": "선? VIP 룸 마스터 키 들고 다니는 형이 할 말은 아닌 것 같은데."
+            },
+            {
+              "at": 11.5,
+              "speaker": "렌",
+              "text": "어젯밤 3층 복도에서 네 필름 냄새가 났거든. 다음엔 경고로 안 끝나."
+            }
+          ],
+          "audio": "res://assets/audio/voice/ch01_ep05_warning.wav"
+        },
+        {
+          "id": "ep06",
+          "start_time": "02:15",
+          "cam_id": "cam_b",
+          "title": "새벽 2시 15분, 엎어진 액정",
+          "desc": "모두가 잠든 새벽, 베란다에서 기혼 상사와 통화하던 미나가 거실 어둠 속에 켜진 푸른 노트북 빛을 발견하고 굳어버린다.",
+          "still": "res://assets/stills/ch01/ep06_mina_call.jpg",
+          "duration": 22.0,
+          "stills": [
+            {
+              "path": "res://assets/stills/ch01/ep06_mina_call.jpg",
+              "at": 0.0,
+              "zoom": 1.08
+            },
+            {
+              "path": "res://assets/cast/ch01/mina_affair.jpg",
+              "at": 8.0,
+              "zoom": 1.1
+            },
+            {
+              "path": "res://assets/cast/ch01/kenji_hacker.jpg",
+              "at": 14.5,
+              "zoom": 1.12
+            }
+          ],
+          "subtitles": [
+            {
+              "at": 0.5,
+              "speaker": "미나",
+              "text": "지금 전화하면 어떡해요. 집에선 안 받는다고 분명히 말했잖아요."
+            },
+            {
+              "at": 5.5,
+              "speaker": "미나",
+              "text": "아니, 내일 호텔 로비에서 얘기해요. 여기서 들키면 진짜 끝이라고요."
+            },
+            {
+              "at": 13.0,
+              "speaker": "미나",
+              "text": "잠깐... 거실 저 불빛, 아까까진 분명 꺼져 있었는데... 누가 안 자고 있는 거야?"
+            }
+          ],
+          "chat": [
+            {
+              "at": 2.0,
+              "user": "insomnia",
+              "text": "새벽 2시에 베란다 통화면 100% 유부남 상사지"
+            },
+            {
+              "at": 9.5,
+              "user": "sharp_eye",
+              "text": "오른쪽 거실 노트북 불빛 봐!! 켄지 안 자고 있었어!!"
+            },
+            {
+              "at": 16.0,
+              "user": "plot_twist",
+              "text": "와 미나 통화까지 다 로그에 남고 있는 거야?? 소름"
+            }
+          ],
+          "audio": "res://assets/audio/voice/ch01_ep06_call.wav"
         }
       ]
     },
@@ -264,10 +816,10 @@
       "id": "ch02",
       "number": "CH.02",
       "name": "HOTEL",
-      "tagline": "체크인과 체크아웃 사이, 호텔 손님들의 비밀스러운 이야기",
+      "tagline": "체크인 뒤 감춰진 욕망과 은밀한 거래의 호텔 스위트",
       "access": "sub",
       "product_id": "sub_single_ch02",
-      "theme_color": "#eac35a",
+      "theme_color": "#f2c14e",
       "cameras": [
         {
           "id": "cam_a",
@@ -285,13 +837,19 @@
       "cast": [
         {
           "name": "아오이 (Aoi, 32)",
-          "role": "야간 컨시어지",
-          "note": "모든 투숙객의 표정을 기억하는 베테랑."
+          "role": "야간 수석 컨시어지",
+          "status": "체크인",
+          "location": "로비",
+          "cam_id": "cam_a",
+          "note": "단 한 번 본 투숙객의 향수와 거짓말까지 기억하는 도쿄 최고의 야간 컨시어지."
         },
         {
           "name": "402호 투숙객",
-          "role": "신원 미상",
-          "note": "현금으로 7박을 연장했다."
+          "role": "정체불명 VIP",
+          "status": "부재중",
+          "location": "402호",
+          "cam_id": "",
+          "note": "이름 없이 현금으로 7박을 연장했다. 매일 밤 다른 사람의 명함을 받고 사라진다."
         }
       ],
       "schedule": [
@@ -322,10 +880,10 @@
       "id": "ch03",
       "number": "CH.03",
       "name": "ISLAND",
-      "tagline": "외딴 남쪽 섬, 8일간의 가상 연애 리얼리티",
+      "tagline": "외딴 남쪽 섬, 이성보다 본능이 앞서는 8일간의 시크릿 로맨스",
       "access": "sub",
       "product_id": "sub_all",
-      "theme_color": "#ff7b89",
+      "theme_color": "#ff6f87",
       "cameras": [
         {
           "id": "cam_a",
@@ -343,13 +901,19 @@
       "cast": [
         {
           "name": "카이 (Kai, 25)",
-          "role": "서핑 강사",
-          "note": "첫인상 투표 1위. 하지만 마음이 흔들리고 있다."
+          "role": "서핑 챔프 · 요트 스키퍼",
+          "status": "고민중",
+          "location": "비치",
+          "cam_id": "cam_a",
+          "note": "첫인상 몰표 1위. 완벽한 미소 뒤에 숨겨진 승부욕과 흔들리는 시선."
         },
         {
           "name": "리나 (Rina, 24)",
-          "role": "모델",
-          "note": "오늘 밤 비밀 데이트권을 사용할 예정."
+          "role": "하이패션 런웨이 모델",
+          "status": "데이트권",
+          "location": "풀사이드",
+          "cam_id": "",
+          "note": "오늘 밤 카메라가 꺼지는 30분짜리 비밀 데이트권을 쓸 예정."
         }
       ],
       "schedule": [
@@ -378,7 +942,7 @@
       "tagline": "복도와 엘리베이터가 지켜보는 아파트 주민들의 사연",
       "access": "sub",
       "product_id": "sub_all",
-      "theme_color": "#9be070",
+      "theme_color": "#7ee081",
       "cameras": [
         {
           "id": "cam_a",
@@ -397,6 +961,9 @@
         {
           "name": "302호 부부",
           "role": "신혼",
+          "cam_id": "cam_a",
+          "location": "3층 복도",
+          "status": "택배 수령",
           "note": "매일 밤 10시마다 택배 상자가 쌓인다."
         }
       ],
@@ -423,10 +990,10 @@
       "id": "ch05",
       "number": "CH.05",
       "name": "NIGHT CLUB",
-      "tagline": "자정 이후 시작되는 도쿄 심야 사교 드라마",
+      "tagline": "자정 이후, 가면이 벗겨지는 도쿄 회원제 VIP 라운지",
       "access": "sub",
       "product_id": "sub_premium",
-      "theme_color": "#c77dff",
+      "theme_color": "#b980ff",
       "cameras": [
         {
           "id": "cam_a",
@@ -444,13 +1011,20 @@
       "cast": [
         {
           "name": "렌 (Ren, 28)",
-          "role": "헤드 바텐더",
-          "note": "CH.01 TOKYO HOUSE 주민. VIP 테이블의 비밀을 알고 있다."
+          "role": "시크릿 바 마스터",
+          "status": "근무중",
+          "location": "바 카운터",
+          "cam_id": "cam_a",
+          "portrait": "res://assets/cast/ch01/ren.jpg",
+          "note": "CH.01 TOKYO HOUSE 주민. VIP 테이블의 금지된 대화를 모두 듣고 있다."
         },
         {
           "name": "레오나 (Reona, 29)",
-          "role": "클럽 오너",
-          "note": "자정마다 특정 손님에게만 열쇠를 건넨다."
+          "role": "회원제 클럽 오너",
+          "status": "접선중",
+          "location": "VIP 룸",
+          "cam_id": "",
+          "note": "자정마다 특정 손님에게만 검은색 룸 키를 건네는 도쿄 밤의 여왕."
         }
       ],
       "schedule": [

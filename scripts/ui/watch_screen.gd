@@ -1,10 +1,11 @@
 class_name WatchScreen
 extends ScreenBase
 ## Primary LIVE viewing screen:
-## Edge-to-edge 16:9 LivePlayer + channel/cam pill strips + Chat / Timeline / Cast sub-tabs.
+## Edge-to-edge 16:9 LivePlayer + Channel pills + Live Character Status chips + Cam pills + Chat / Timeline / Cast sub-tabs.
 
 var _player: LivePlayer
 var _channel_bar: HBoxContainer
+var _cast_strip: HBoxContainer
 var _cam_bar: HBoxContainer
 var _subtab_bar: HBoxContainer
 var _lower_section: VBoxContainer
@@ -33,16 +34,16 @@ func _ready() -> void:
 
 	_lower_section = VBoxContainer.new()
 	_lower_section.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	_lower_section.add_theme_constant_override("separation", 10)
+	_lower_section.add_theme_constant_override("separation", 8)
 	root.add_child(_lower_section)
 
 	var ch_pad := MarginContainer.new()
-	ch_pad.add_theme_constant_override("margin_top", 10)
+	ch_pad.add_theme_constant_override("margin_top", 8)
 	_lower_section.add_child(ch_pad)
 
 	var ch_scroll := ScrollContainer.new()
 	ch_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	ch_scroll.custom_minimum_size = Vector2(0, 48)
+	ch_scroll.custom_minimum_size = Vector2(0, 44)
 	ch_pad.add_child(ch_scroll)
 
 	_channel_bar = HBoxContainer.new()
@@ -52,6 +53,19 @@ func _ready() -> void:
 	ch_inner.add_theme_constant_override("margin_right", 16)
 	ch_inner.add_child(_channel_bar)
 	ch_scroll.add_child(ch_inner)
+
+	var cast_scroll := ScrollContainer.new()
+	cast_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	cast_scroll.custom_minimum_size = Vector2(0, 40)
+	_lower_section.add_child(cast_scroll)
+
+	_cast_strip = HBoxContainer.new()
+	_cast_strip.add_theme_constant_override("separation", 8)
+	var cast_inner := MarginContainer.new()
+	cast_inner.add_theme_constant_override("margin_left", 16)
+	cast_inner.add_theme_constant_override("margin_right", 16)
+	cast_inner.add_child(_cast_strip)
+	cast_scroll.add_child(cast_inner)
 
 	var cam_pad := MarginContainer.new()
 	cam_pad.add_theme_constant_override("margin_left", 16)
@@ -100,6 +114,21 @@ func play_external_archive(channel_id: String, ep: Dictionary) -> void:
 	_play_archive_episode(ep)
 
 
+func _open_cast_detail(member: Dictionary) -> void:
+	var ch := ChannelManager.current_channel()
+	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
+	var sheet := CastDetailSheet.new()
+	sheet.setup(member, accent)
+	sheet.watch_camera.connect(func(target_cam: String):
+		Sfx.play("switch")
+		ChannelManager.select_camera(target_cam)
+		_rebuild_cast_strip()
+		_rebuild_cam_bar()
+		_tune_current_live(true)
+	)
+	get_tree().root.add_child(sheet)
+
+
 func _on_fullscreen_toggled(is_full: bool) -> void:
 	_lower_section.visible = not is_full
 	_player.size_flags_vertical = Control.SIZE_EXPAND_FILL if is_full else Control.SIZE_FILL
@@ -127,10 +156,40 @@ func _rebuild_channel_bar() -> void:
 		var is_cur := cid == ChannelManager.current_channel_id
 		var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 		var text := "%s%s %s" % ["" if unlocked else "🔒 ", ch.get("number", ""), ch.get("name", "")]
-		var b := UiKit.pill_button(text, is_cur, accent, 44, 17)
+		var b := UiKit.pill_button(text, is_cur, accent, 40, 16)
 		b.pressed.connect(func(): _on_select_channel(ch))
 		_channel_bar.add_child(b)
+	_rebuild_cast_strip()
 	_rebuild_cam_bar()
+
+
+func _rebuild_cast_strip() -> void:
+	for c in _cast_strip.get_children():
+		c.queue_free()
+	var ch := ChannelManager.current_channel()
+	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
+	for member in ch.get("cast", []):
+		var mname := str(member.get("name", "?")).split(" ")[0]
+		var cam_id := str(member.get("cam_id", ""))
+		var status := str(member.get("status", ""))
+		var active := (cam_id != "" and cam_id == ChannelManager.current_cam_id)
+		var label_txt := "● %s" % mname if cam_id != "" else mname
+		if status != "":
+			label_txt += " · " + status
+		var b := UiKit.pill_button(label_txt, active, accent if cam_id != "" else UiKit.TEXT_MUTE, 34, 14)
+		var m_copy: Dictionary = member
+		b.pressed.connect(func():
+			var target_cam := str(m_copy.get("cam_id", ""))
+			if target_cam != "":
+				Sfx.play("switch")
+				ChannelManager.select_camera(target_cam)
+				_rebuild_cast_strip()
+				_rebuild_cam_bar()
+				_tune_current_live(true)
+			else:
+				_open_cast_detail(m_copy)
+		)
+		_cast_strip.add_child(b)
 
 
 func _rebuild_cam_bar() -> void:
@@ -141,10 +200,11 @@ func _rebuild_cam_bar() -> void:
 	for cam in ch.get("cameras", []):
 		var cam_id := str(cam.get("id", ""))
 		var is_cur := cam_id == ChannelManager.current_cam_id
-		var b := UiKit.pill_button("%s · %s" % [cam.get("label", ""), cam.get("name", "")], is_cur, accent, 36, 15)
+		var b := UiKit.pill_button("%s · %s" % [cam.get("label", ""), cam.get("name", "")], is_cur, accent, 32, 14)
 		b.pressed.connect(func():
 			Sfx.play("switch")
 			ChannelManager.select_camera(cam_id)
+			_rebuild_cast_strip()
 			_rebuild_cam_bar()
 			_tune_current_live(true)
 		)
@@ -156,9 +216,9 @@ func _rebuild_subtabs() -> void:
 		c.queue_free()
 	var ch := ChannelManager.current_channel()
 	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
-	for t in [["chat", "실시간 채팅"], ["timeline", "오늘의 사건"], ["cast", "출연진"]]:
+	for t in [["chat", "실시간 채팅"], ["timeline", "오늘의 사건"], ["cast", "출연진 도감"]]:
 		var tid: String = t[0]
-		var b := UiKit.pill_button(t[1], _active_tab == tid, accent, 44, 17)
+		var b := UiKit.pill_button(t[1], _active_tab == tid, accent, 40, 16)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.pressed.connect(func():
 			_active_tab = tid
@@ -242,13 +302,13 @@ func _rebuild_tab() -> void:
 	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 
 	if _active_tab == "chat":
-		var hint := UiKit.label("AI 가상 시청자 채팅 · 에피소드 재생 시 타임코드에 맞춰 자동 표시됩니다.", 16, UiKit.TEXT_MUTE)
+		var hint := UiKit.label("AI 가상 시청자 채팅 · [출연진 도감]에서 인물 사진과 비밀을 먼저 확인해 보세요.", 15, UiKit.TEXT_MUTE)
 		_tab_content.add_child(hint)
 		_chat_list = VBoxContainer.new()
 		_chat_list.add_theme_constant_override("separation", 6)
 		_tab_content.add_child(_chat_list)
 		if _active_clip.get("chat", []).is_empty():
-			_append_chat_line("편성 안내", "지금은 조용한 대기 루프 송출 중입니다. 영상을 좌우로 밀어 채널을 바꾸거나 [오늘의 사건]에서 주요 장면을 다시 볼 수 있습니다.")
+			_append_chat_line("현장 로그", str(_active_clip.get("desc", "조용히 일상이 흐르고 있습니다.")))
 		else:
 			_shown_chat_indices.clear()
 	elif _active_tab == "timeline":
@@ -276,21 +336,45 @@ func _rebuild_tab() -> void:
 			box.add_child(play_btn)
 			_tab_content.add_child(card)
 	elif _active_tab == "cast":
+		var guide := UiKit.label("카드를 눌러 상세 설정·관계도·사진 갤러리를 확인하세요.", 15, UiKit.TEXT_MUTE)
+		_tab_content.add_child(guide)
 		for member in ch.get("cast", []):
+			var m_copy: Dictionary = member
+			var cam_id := str(member.get("cam_id", ""))
 			var card := PanelContainer.new()
-			card.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.CARD, UiKit.BORDER, 14, 14, 12, 1))
+			card.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.CARD, accent if cam_id != "" else UiKit.BORDER, 14, 12, 12, 1))
 			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 14)
+			row.add_theme_constant_override("separation", 12)
 			card.add_child(row)
 
-			var mname := str(member.get("name", "?"))
-			row.add_child(UiKit.avatar_circle(mname.left(1), accent, 52))
+			# Real portrait thumbnail (or fallback avatar circle)
+			var portrait_path := str(member.get("portrait", ""))
+			if portrait_path != "" and ResourceLoader.exists(portrait_path):
+				var frame := PanelContainer.new()
+				frame.clip_contents = true
+				frame.custom_minimum_size = Vector2(78, 104)
+				frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+				frame.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.BG, accent if cam_id != "" else UiKit.BORDER, 10, 0, 0, 1))
+				var tex := TextureRect.new()
+				tex.texture = load(portrait_path)
+				tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+				tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+				tex.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+				frame.add_child(tex)
+				row.add_child(frame)
+			else:
+				row.add_child(UiKit.avatar_circle(str(member.get("name", "?")).left(1), accent if cam_id != "" else UiKit.TEXT_MUTE, 58))
 
 			var info := VBoxContainer.new()
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			info.add_theme_constant_override("separation", 3)
+			info.add_theme_constant_override("separation", 4)
+			var mname := str(member.get("name", "?"))
 			info.add_child(UiKit.label("%s  ·  %s" % [mname, member.get("role", "")], 19, UiKit.TEXT))
-			info.add_child(UiKit.label(str(member.get("note", "")), 16, UiKit.TEXT_DIM))
+			info.add_child(UiKit.label("현재: %s (%s)" % [member.get("location", "외출"), member.get("status", "")], 15, accent if cam_id != "" else UiKit.GOLD))
+			info.add_child(UiKit.label(str(member.get("note", "")), 15, UiKit.TEXT_DIM))
+			var open_btn := UiKit.button("프로필 · 갤러리 보기", 38, Color.TRANSPARENT)
+			open_btn.pressed.connect(func(): _open_cast_detail(m_copy))
+			info.add_child(open_btn)
 			row.add_child(info)
 			_tab_content.add_child(card)
 
