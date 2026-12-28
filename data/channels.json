@@ -1109,7 +1109,50 @@
               "speaker": "아오이",
               "text": "알겠습니다. 은색 가방은 엘리베이터 사각 시간에 맞춰 올려두겠습니다."
             }
-          ]
+          ],
+          "choice": {
+            "prompt": "엘리베이터 사각 시간, 어느 쪽 장면을 먼저 확인할까요?",
+            "options": [
+              {
+                "id": "aoi_ledger",
+                "label": "아오이의 가죽 체크인 수첩 확대",
+                "target_cast": "아오이",
+                "clue_id": "ch02_h_ep01_aoi_ledger",
+                "clue_title": "지워진 숙박 기록과 4층 마스터키",
+                "clue_text": "아오이가 따로 적어 둔 수첩 맨 뒷장에는 현금 연장 손님 이름 대신 '도쿄 셰어하우스 2층'이라는 메모와 이번 주 금요일 예약 시간이 적혀 있었다.",
+                "focus_still": "res://assets/cast/ch02/aoi.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "lobby_eye",
+                    "text": "아오이 수첩에 도쿄 셰어하우스 적혀 있는 거 소름"
+                  },
+                  {
+                    "user": "hotel_noir",
+                    "text": "미나가 이번 주 금요일에 여기 오는 건가?!"
+                  }
+                ]
+              },
+              {
+                "id": "guest402_case",
+                "label": "402호 투숙객의 은색 가방 확인",
+                "target_cast": "402호 투숙객",
+                "clue_id": "ch02_h_ep01_guest_case",
+                "clue_title": "은색 가방 안의 흑백 밀착인화지",
+                "clue_text": "금속 걸쇠가 살짝 열린 가방 안에는 날짜가 지워진 흑백 사진 뭉치와 붉은 펜으로 동그라미 친 CH.05 출입 시간이 들어 있었다.",
+                "focus_still": "res://assets/cast/ch02/guest402.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "film_trace",
+                    "text": "흑백 밀착인화지면 하루 필름이랑 연결되는 거 아냐?"
+                  },
+                  {
+                    "user": "suite402",
+                    "text": "402호 진짜 정체가 뭐길래 VIP끼리 엮여 있지"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -1273,7 +1316,50 @@
               "speaker": "리나",
               "text": "말은 참 잘하네. 근데 이 봉투 안에 적힌 이름이... 정말 너일까?"
             }
-          ]
+          ],
+          "choice": {
+            "prompt": "무카메라 데이트 직전, 어느 쪽을 더 가까이 관찰할까요?",
+            "options": [
+              {
+                "id": "rina_envelope",
+                "label": "리나가 쥔 데이트권 봉투 확대",
+                "target_cast": "리나",
+                "clue_id": "ch03_i_ep01_rina_env",
+                "clue_title": "봉투 뒷면에 번진 두 번째 이름",
+                "clue_text": "노을빛에 비친 봉투 안에는 지우개로 문지른 흔적과 함께 카이가 아닌 다른 이니셜 'K.J.'가 옅게 비쳐 보였다.",
+                "focus_still": "res://assets/cast/ch03/rina.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "island_detective",
+                    "text": "잠깐 방금 봉투에 K.J. 비친 거 나만 봤어??"
+                  },
+                  {
+                    "user": "rina_queen",
+                    "text": "리나 카이 앞에서 끝까지 숨기고 있었네"
+                  }
+                ]
+              },
+              {
+                "id": "kai_bracelet",
+                "label": "카이의 손목과 스마트폰 화면 확인",
+                "target_cast": "카이",
+                "clue_id": "ch03_i_ep01_kai_phone",
+                "clue_title": "노을 아래 울린 미확인 보트 알림",
+                "clue_text": "카이가 등 뒤로 숨긴 휴대폰 화면에는 '자정 10분 전, 동쪽 선착장 단독 접안'이라는 메시지와 함께 CH.02 호텔 키 사진이 떠 있었다.",
+                "focus_still": "res://assets/cast/ch03/kai.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "sunset_cam",
+                    "text": "카이도 그냥 스키퍼가 아니었구나..."
+                  },
+                  {
+                    "user": "wave_03",
+                    "text": "자정에 동쪽 선착장이면 무카메라 시간대랑 딱 겹치네"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -1395,7 +1481,50 @@
               "speaker": "아내",
               "text": "다음 주면 이 집 비워야 한다더니... 설마 이웃이 눈치챈 건 아니겠지?"
             }
-          ]
+          ],
+          "choice": {
+            "prompt": "어두운 3층 복도, 어느 단서를 먼저 확대할까요?",
+            "options": [
+              {
+                "id": "parcel_tape",
+                "label": "301호 택배의 특수 봉인 테이프 확인",
+                "target_cast": "302호 부부",
+                "clue_id": "ch04_a_ep01_tape",
+                "clue_title": "301호·302호 동일 발신 코드",
+                "clue_text": "찢어진 테이프 안쪽 바코드에는 일반 택배사 대신 내부 일련번호 'RM-30X / D-7'만 찍혀 있었고, 발송 시각은 매주 수요일 새벽으로 같았다.",
+                "focus_still": "res://assets/stills/ch04/a_ep01_parcel.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "corridor_3f",
+                    "text": "같은 코드면 애초에 301호도 한패라는 건가"
+                  },
+                  {
+                    "user": "box_mystery",
+                    "text": "D-7이면 다음 주에 이 집 비우는 날짜랑 맞네"
+                  }
+                ]
+              },
+              {
+                "id": "couple_ring",
+                "label": "아내가 숨긴 열쇠 꾸러미와 표정 확대",
+                "target_cast": "302호 부부",
+                "clue_id": "ch04_a_ep01_keys",
+                "clue_title": "서랍 속 두 장의 다른 이름 신분증",
+                "clue_text": "문틈으로 보인 현관 서랍 안에는 결혼반지 대신 각기 다른 이름의 임대 계약서와 도쿄 외곽 임시 거처 열쇠 두 개가 나란히 놓여 있었다.",
+                "focus_still": "res://assets/cast/ch04/couple302.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "late_watch",
+                    "text": "진짜 부부 아니라 위장 동거 맞았구나"
+                  },
+                  {
+                    "user": "apt_302",
+                    "text": "남편 말투 서늘했던 이유가 다 있었네"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     },
@@ -1567,7 +1696,50 @@
               "speaker": "레오나",
               "text": "검은 키는 하루에 세 장뿐이야. 계속 숨긴다면... 다음엔 내가 직접 그 셰어하우스로 가 볼게."
             }
-          ]
+          ],
+          "choice": {
+            "prompt": "VIP 테이블의 거래 직전, 어느 쪽을 집중 관찰할까요?",
+            "options": [
+              {
+                "id": "reona_blackkey",
+                "label": "레오나가 밀어 건넨 검은 VIP 키 확대",
+                "target_cast": "레오나",
+                "clue_id": "ch05_n_ep01_blackkey",
+                "clue_title": "세 장뿐인 검은 키의 출입 로그",
+                "clue_text": "금속 뒷면에 각인된 번호는 'VIP-03'. 어젯밤 자정 이후 이 키로 열린 기록 옆에는 '22세 · 여대생 / CH.01' 메모가 짧게 붙어 있었다.",
+                "focus_still": "res://assets/cast/ch05/reona.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "vip_lounge",
+                    "text": "VIP-03 기록에 CH.01 메모면 유이 확정 분위기 아냐?!"
+                  },
+                  {
+                    "user": "reona_boss",
+                    "text": "레오나가 직접 셰어하우스 간다는 말이 빈말이 아니겠네"
+                  }
+                ]
+              },
+              {
+                "id": "ren_phone",
+                "label": "테이블 아래 렌의 시선과 잔 밑 메모 확인",
+                "target_cast": "렌",
+                "clue_id": "ch05_n_ep01_ren_note",
+                "clue_title": "코스터 밑에 숨겨 둔 삭제 요청 문자",
+                "clue_text": "렌이 잔 아래로 눌러 둔 코스터 뒷면에는 '하루 필름 회수 완료 전까지 3층 출입 차단'이라는 메모가 급히 휘갈겨져 있었다.",
+                "focus_still": "res://assets/cast/ch01/ren_vip.jpg",
+                "chat_reactions": [
+                  {
+                    "user": "club_ren",
+                    "text": "렌이 하루 암실 일까지 이미 알고 막고 있었던 거네"
+                  },
+                  {
+                    "user": "ch01_crossover",
+                    "text": "CH.01이랑 CH.05 세계관 제대로 이어진다"
+                  }
+                ]
+              }
+            ]
+          }
         }
       ]
     }
