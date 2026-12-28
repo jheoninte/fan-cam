@@ -1,37 +1,9 @@
 {
   "channels": {
-    "ch01": [
-      {
-        "id": "ep_remote_01",
-        "cam_id": "cam_a",
-        "start_time": "23:45",
-        "title": "[원격 배포 예시] 새벽 현관 앞 낯선 우산",
-        "desc": "Cloudflare Pages 또는 R2에 이 파일과 이미지/오디오만 올리면 앱 재빌드 없이 편성표에 자동 추가됩니다.",
-        "duration": 20.0,
-        "still": "stills/ch01_ep_remote_01.jpg",
-        "audio": "audio/ch01_ep_remote_01.ogg",
-        "stills": [
-          {
-            "path": "stills/ch01_ep_remote_01.jpg",
-            "at": 0.0,
-            "zoom": 1.08
-          }
-        ],
-        "subtitles": [
-          {
-            "at": 0.5,
-            "speaker": "유이",
-            "text": "원격 에피소드 샘플 대사입니다."
-          }
-        ],
-        "chat": [
-          {
-            "at": 2.0,
-            "user": "live_ops",
-            "text": "원격 편성 테스트 정상 연결"
-          }
-        ]
-      }
-    ]
+    "ch01": [],
+    "ch02": [],
+    "ch03": [],
+    "ch04": [],
+    "ch05": []
   }
 }
