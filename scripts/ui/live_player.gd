@@ -150,12 +150,12 @@ func _init() -> void:
 	tl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(tl)
 
-	_cam_label = UiKit.mono_label("", 17, Color.WHITE)
+	_cam_label = UiKit.mono_label("", 19, Color.WHITE)
 	_cam_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_cam_label.add_theme_constant_override("outline_size", 4)
 	tl.add_child(_cam_label)
 
-	_clock_label = UiKit.mono_label("", 14, Color(0.85, 0.90, 0.95, 0.84))
+	_clock_label = UiKit.mono_label("", 15, Color(0.88, 0.92, 0.97, 0.88))
 	_clock_label.add_theme_color_override("font_outline_color", Color.BLACK)
 	_clock_label.add_theme_constant_override("outline_size", 3)
 	tl.add_child(_clock_label)
@@ -164,27 +164,27 @@ func _init() -> void:
 	_status_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_status_pill.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_MINSIZE, 14)
 	_status_pill.grow_horizontal = Control.GROW_DIRECTION_BEGIN
-	_status_pill.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.LIVE, Color.TRANSPARENT, 999, 10, 4, 0))
-	_status_label = UiKit.mono_label("● LIVE", 15, Color.WHITE)
+	_status_pill.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.LIVE, Color.TRANSPARENT, 999, 12, 5, 0))
+	_status_label = UiKit.mono_label("● LIVE", 17, Color.WHITE)
 	_status_pill.add_child(_status_label)
 	add_child(_status_pill)
 
 	_subtitle_pill = PanelContainer.new()
 	_subtitle_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_subtitle_pill.anchor_left = 0.06
-	_subtitle_pill.anchor_right = 0.94
+	_subtitle_pill.anchor_left = 0.05
+	_subtitle_pill.anchor_right = 0.95
 	_subtitle_pill.anchor_top = 1.0
 	_subtitle_pill.anchor_bottom = 1.0
-	_subtitle_pill.offset_bottom = -96
+	_subtitle_pill.offset_bottom = -112
 	_subtitle_pill.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_subtitle_pill.add_theme_stylebox_override("panel", UiKit.style_box(Color(0.03, 0.04, 0.07, 0.82), Color(1, 1, 1, 0.14), 10, 14, 7, 1))
-	_subtitle_label = UiKit.label("", 17, Color.WHITE, true)
+	_subtitle_pill.add_theme_stylebox_override("panel", UiKit.style_box(Color(0.03, 0.04, 0.07, 0.86), Color(1, 1, 1, 0.16), 12, 16, 8, 1))
+	_subtitle_label = UiKit.label("", 19, Color.WHITE, true)
 	_subtitle_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_subtitle_pill.add_child(_subtitle_label)
 	_subtitle_pill.visible = false
 	add_child(_subtitle_pill)
 
-	_ai_badge = UiKit.pill_badge("AI 픽션 · 가상 출연진", Color(0.03, 0.05, 0.08, 0.72), Color(0.88, 0.92, 0.97, 0.88), 13)
+	_ai_badge = UiKit.pill_badge("AI 픽션 · 가상 출연진", Color(0.03, 0.05, 0.08, 0.78), Color(0.90, 0.93, 0.98, 0.92), 14)
 	_ai_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_ai_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_LEFT, Control.PRESET_MODE_MINSIZE, 12)
 	_ai_badge.offset_bottom = -16
@@ -231,9 +231,9 @@ func _init() -> void:
 
 	_seek_box = HBoxContainer.new()
 	_seek_box.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_WIDE, Control.PRESET_MODE_MINSIZE, 12)
-	_seek_box.offset_bottom = -56
+	_seek_box.offset_bottom = -64
 	_seek_box.grow_vertical = Control.GROW_DIRECTION_BEGIN
-	_seek_box.add_theme_constant_override("separation", 8)
+	_seek_box.add_theme_constant_override("separation", 10)
 	_seek_box.visible = false
 	_controls_layer.add_child(_seek_box)
 
@@ -250,7 +250,7 @@ func _init() -> void:
 	)
 	_seek_box.add_child(_seek_slider)
 
-	_seek_time = UiKit.mono_label("00:00 / 00:00", 14, Color.WHITE)
+	_seek_time = UiKit.mono_label("00:00 / 00:00", 16, Color.WHITE)
 	_seek_box.add_child(_seek_time)
 
 	_progress_bar = ColorRect.new()
@@ -300,12 +300,13 @@ func _make_gradient(top: bool) -> TextureRect:
 func _overlay_btn(text: String, bg: Color) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.custom_minimum_size = Vector2(0, 34)
-	b.add_theme_font_size_override("font_size", 14)
-	b.add_theme_stylebox_override("normal", UiKit.style_box(bg, Color(1, 1, 1, 0.22), 999, 12, 4, 1))
-	b.add_theme_stylebox_override("hover", UiKit.style_box(bg.lightened(0.15), Color.WHITE, 999, 12, 4, 1))
-	b.add_theme_stylebox_override("pressed", UiKit.style_box(bg.lightened(0.25), Color.WHITE, 999, 12, 4, 1))
+	b.custom_minimum_size = Vector2(0, 42)
+	b.add_theme_font_size_override("font_size", 16)
+	b.add_theme_stylebox_override("normal", UiKit.style_box(bg, Color(1, 1, 1, 0.24), 999, 14, 5, 1))
+	b.add_theme_stylebox_override("hover", UiKit.style_box(bg.lightened(0.15), Color.WHITE, 999, 14, 5, 1))
+	b.add_theme_stylebox_override("pressed", UiKit.style_box(bg.lightened(0.25), Color.WHITE, 999, 14, 5, 1))
 	b.add_theme_color_override("font_color", Color.WHITE)
+	UiKit.attach_press_fx(b, 0.94)
 	return b
 
 
@@ -549,6 +550,9 @@ func _process(delta: float) -> void:
 
 
 func _update_subtitle() -> void:
+	if not Settings.subtitles_on:
+		_subtitle_pill.visible = false
+		return
 	var subs: Array = _clip.get("subtitles", [])
 	if subs.is_empty():
 		_subtitle_pill.visible = false

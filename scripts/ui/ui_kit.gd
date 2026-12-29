@@ -144,11 +144,14 @@ static func mono_label(text: String, size: int = 18, color: Color = TEXT) -> Lab
 	return l
 
 
-static func pill_badge(text: String, bg: Color, fg: Color = Color.WHITE, font_size: int = 14) -> PanelContainer:
+static func pill_badge(text: String, bg: Color, fg: Color = Color.WHITE, font_size: int = 15) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", style_box(bg, Color(1, 1, 1, 0.08), 999, 10, 4, 1))
+	p.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+	p.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	p.add_theme_stylebox_override("panel", style_box(bg, Color(1, 1, 1, 0.10), 999, 12, 5, 1))
 	var l := label(text, font_size, fg, false)
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	l.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	p.add_child(l)
 	return p
 
@@ -198,24 +201,24 @@ static func pill_button(text: String, active: bool, accent: Color = CYAN, min_h:
 	return b
 
 
-static func button(text: String, min_h: int = 54, accent: Color = Color.TRANSPARENT) -> Button:
+static func button(text: String, min_h: int = 56, accent: Color = Color.TRANSPARENT) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.custom_minimum_size = Vector2(0, min_h)
-	b.add_theme_font_size_override("font_size", 20)
+	b.add_theme_font_size_override("font_size", 21)
 	if accent != Color.TRANSPARENT:
-		var sb := elevated_box(accent, accent.lightened(0.18), 14, 16, 10, 1, 10)
+		var sb := elevated_box(accent, accent.lightened(0.18), 16, 18, 10, 1, 10)
 		sb.shadow_color = Color(accent, 0.28)
 		b.add_theme_stylebox_override("normal", sb)
-		b.add_theme_stylebox_override("hover", style_box(accent.lightened(0.08), Color(1, 1, 1, 0.6), 14, 16, 10, 1))
-		b.add_theme_stylebox_override("pressed", style_box(accent.darkened(0.12), accent, 14, 16, 10, 1))
+		b.add_theme_stylebox_override("hover", style_box(accent.lightened(0.08), Color(1, 1, 1, 0.6), 16, 18, 10, 1))
+		b.add_theme_stylebox_override("pressed", style_box(accent.darkened(0.12), accent, 16, 18, 10, 1))
 		var lum := accent.r * 0.299 + accent.g * 0.587 + accent.b * 0.114
 		var fg := Color("06080c") if lum > 0.55 else Color.WHITE
 		b.add_theme_color_override("font_color", fg)
 		b.add_theme_color_override("font_hover_color", fg)
 		b.add_theme_color_override("font_pressed_color", fg)
 	else:
-		b.add_theme_stylebox_override("normal", elevated_box(CARD_HI, BORDER_HI, 14, 16, 10, 1, 6))
+		b.add_theme_stylebox_override("normal", elevated_box(CARD_HI, BORDER_HI, 16, 18, 10, 1, 6))
 	b.pressed.connect(func():
 		Sfx.play("click")
 		Haptics.play("tap")

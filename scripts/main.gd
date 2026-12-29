@@ -1,5 +1,5 @@
 extends Control
-## Root shell: broadcast top bar + animated screen transitions + native iOS-style bottom tab bar.
+## Root shell: broadcast top bar + animated screen transitions + YouTube/Instagram-grade bottom tab bar.
 
 const SCREENS := {
 	"watch": preload("res://scripts/ui/watch_screen.gd"),
@@ -41,27 +41,27 @@ func _ready() -> void:
 	shell.add_child(top_pad)
 
 	var hdr := PanelContainer.new()
-	var hdr_sb := UiKit.style_box(Color(0.03, 0.04, 0.06, 0.96), Color(1, 1, 1, 0.06), 0, 16, 10, 0)
+	var hdr_sb := UiKit.style_box(Color(0.03, 0.04, 0.06, 0.96), Color(1, 1, 1, 0.07), 0, 16, 12, 0)
 	hdr_sb.border_width_bottom = 1
 	hdr.add_theme_stylebox_override("panel", hdr_sb)
 	shell.add_child(hdr)
 
 	var hdr_row := HBoxContainer.new()
-	hdr_row.add_theme_constant_override("separation", 8)
+	hdr_row.add_theme_constant_override("separation", 10)
 	hdr_row.alignment = BoxContainer.ALIGNMENT_CENTER
 	hdr.add_child(hdr_row)
 
 	_live_dot = ColorRect.new()
 	_live_dot.color = UiKit.LIVE
-	_live_dot.custom_minimum_size = Vector2(9, 9)
+	_live_dot.custom_minimum_size = Vector2(10, 10)
 	_live_dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	hdr_row.add_child(_live_dot)
 
-	var brand := UiKit.mono_label("PARALLEL TV", 22, Color.WHITE)
+	var brand := UiKit.mono_label("PARALLEL TV", 25, Color.WHITE)
 	brand.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr_row.add_child(brand)
 
-	hdr_row.add_child(UiKit.pill_badge("AI 픽션 채널", Color(UiKit.CARD_HI, 0.92), UiKit.TEXT_DIM, 12))
+	hdr_row.add_child(UiKit.pill_badge("AI 픽션 채널", Color(UiKit.CARD_HI, 0.95), UiKit.TEXT_DIM, 14))
 
 	_content_slot = Control.new()
 	_content_slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -69,11 +69,11 @@ func _ready() -> void:
 	shell.add_child(_content_slot)
 
 	var nav_wrap := PanelContainer.new()
-	var nav_sb := UiKit.style_box(Color(0.045, 0.058, 0.085, 0.97), Color(1, 1, 1, 0.09), 0, 8, 6, 0)
+	var nav_sb := UiKit.style_box(Color(0.045, 0.058, 0.085, 0.98), Color(1, 1, 1, 0.12), 0, 10, 8, 0)
 	nav_sb.border_width_top = 1
-	nav_sb.shadow_color = Color(0, 0, 0, 0.45)
-	nav_sb.shadow_size = 14
-	nav_sb.shadow_offset = Vector2(0, -3)
+	nav_sb.shadow_color = Color(0, 0, 0, 0.50)
+	nav_sb.shadow_size = 18
+	nav_sb.shadow_offset = Vector2(0, -4)
 	nav_wrap.add_theme_stylebox_override("panel", nav_sb)
 	shell.add_child(nav_wrap)
 
@@ -82,11 +82,11 @@ func _ready() -> void:
 	nav_wrap.add_child(nav_col)
 
 	_nav_bar = HBoxContainer.new()
-	_nav_bar.add_theme_constant_override("separation", 4)
+	_nav_bar.add_theme_constant_override("separation", 6)
 	nav_col.add_child(_nav_bar)
 
 	var bot_pad := Control.new()
-	bot_pad.custom_minimum_size = Vector2(0, UiKit.safe_bottom())
+	bot_pad.custom_minimum_size = Vector2(0, maxi(UiKit.safe_bottom(), 8))
 	nav_col.add_child(bot_pad)
 
 	Store.entitlements_changed.connect(_on_entitlements_changed)
@@ -101,8 +101,9 @@ func _ready() -> void:
 	_update_plan_property()
 
 	go("watch")
-	if not Settings.disclaimer_seen:
-		_show_ai_fiction_disclaimer()
+	if not Settings.intro_seen:
+		var intro := IntroOverlay.new()
+		add_child(intro)
 
 
 func _process(_delta: float) -> void:
@@ -160,34 +161,37 @@ func _rebuild_nav() -> void:
 
 		var btn := Button.new()
 		btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		btn.custom_minimum_size = Vector2(0, 56)
+		btn.custom_minimum_size = Vector2(0, 82)
 		btn.add_theme_stylebox_override("normal", UiKit.style_box(
-			Color(UiKit.CYAN, 0.11) if active else Color.TRANSPARENT,
-			Color.TRANSPARENT, 14, 4, 4, 0
+			Color(UiKit.CYAN, 0.14) if active else Color.TRANSPARENT,
+			Color(UiKit.CYAN, 0.28) if active else Color.TRANSPARENT, 16, 6, 6, 1 if active else 0
 		))
-		btn.add_theme_stylebox_override("hover", UiKit.style_box(Color(1, 1, 1, 0.05), Color.TRANSPARENT, 14, 4, 4, 0))
-		btn.add_theme_stylebox_override("pressed", UiKit.style_box(Color(UiKit.CYAN, 0.18), Color.TRANSPARENT, 14, 4, 4, 0))
+		btn.add_theme_stylebox_override("hover", UiKit.style_box(Color(1, 1, 1, 0.06), Color.TRANSPARENT, 16, 6, 6, 0))
+		btn.add_theme_stylebox_override("pressed", UiKit.style_box(Color(UiKit.CYAN, 0.22), Color.TRANSPARENT, 16, 6, 6, 0))
 
 		var col := VBoxContainer.new()
 		col.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 		col.alignment = BoxContainer.ALIGNMENT_CENTER
-		col.add_theme_constant_override("separation", 2)
+		col.add_theme_constant_override("separation", 4)
 		col.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		btn.add_child(col)
 
-		var ind := ColorRect.new()
-		ind.custom_minimum_size = Vector2(22, 3)
+		var ind := Panel.new()
+		ind.custom_minimum_size = Vector2(36, 4)
 		ind.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-		ind.color = UiKit.CYAN if active else Color.TRANSPARENT
 		ind.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var ind_sb := StyleBoxFlat.new()
+		ind_sb.bg_color = UiKit.CYAN if active else Color.TRANSPARENT
+		ind_sb.set_corner_radius_all(999)
+		ind.add_theme_stylebox_override("panel", ind_sb)
 		col.add_child(ind)
 
-		var ic := UiKit.label(icon_txt, 17, UiKit.CYAN if active else UiKit.TEXT_MUTE, false)
+		var ic := UiKit.label(icon_txt, 26, UiKit.CYAN if active else UiKit.TEXT_MUTE, false)
 		ic.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ic.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(ic)
 
-		var lb := UiKit.label(label_txt, 12, Color.WHITE if active else UiKit.TEXT_DIM, false)
+		var lb := UiKit.label(label_txt, 16, Color.WHITE if active else UiKit.TEXT_DIM, false)
 		lb.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		lb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		col.add_child(lb)

@@ -48,18 +48,18 @@ func _ready() -> void:
 	dock_sb.content_margin_left = 0
 	dock_sb.content_margin_right = 0
 	dock_sb.content_margin_top = 10
-	dock_sb.content_margin_bottom = 10
+	dock_sb.content_margin_bottom = 12
 	dock.add_theme_stylebox_override("panel", dock_sb)
 	_lower_section.add_child(dock)
 
 	var dock_box := VBoxContainer.new()
-	dock_box.add_theme_constant_override("separation", 8)
+	dock_box.add_theme_constant_override("separation", 10)
 	dock.add_child(dock_box)
 
 	var ch_scroll := TouchScroll.new()
 	ch_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	ch_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	ch_scroll.custom_minimum_size = Vector2(0, 42)
+	ch_scroll.custom_minimum_size = Vector2(0, 48)
 	dock_box.add_child(ch_scroll)
 
 	_channel_bar = HBoxContainer.new()
@@ -73,7 +73,7 @@ func _ready() -> void:
 	var cast_scroll := TouchScroll.new()
 	cast_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	cast_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	cast_scroll.custom_minimum_size = Vector2(0, 38)
+	cast_scroll.custom_minimum_size = Vector2(0, 44)
 	dock_box.add_child(cast_scroll)
 
 	_cast_strip = HBoxContainer.new()
@@ -101,7 +101,7 @@ func _ready() -> void:
 	dock_box.add_child(tab_pad)
 
 	var seg_track := PanelContainer.new()
-	seg_track.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.BG, UiKit.BORDER, 14, 4, 4, 1))
+	seg_track.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.BG, UiKit.BORDER, 16, 4, 4, 1))
 	tab_pad.add_child(seg_track)
 
 	_subtab_bar = HBoxContainer.new()
@@ -117,13 +117,13 @@ func _ready() -> void:
 	body_margin.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	body_margin.add_theme_constant_override("margin_left", 16)
 	body_margin.add_theme_constant_override("margin_right", 16)
-	body_margin.add_theme_constant_override("margin_top", 12)
-	body_margin.add_theme_constant_override("margin_bottom", 22)
+	body_margin.add_theme_constant_override("margin_top", 14)
+	body_margin.add_theme_constant_override("margin_bottom", 24)
 	body_scroll.add_child(body_margin)
 
 	_tab_content = VBoxContainer.new()
 	_tab_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	_tab_content.add_theme_constant_override("separation", 10)
+	_tab_content.add_theme_constant_override("separation", 12)
 	body_margin.add_child(_tab_content)
 
 	Store.entitlements_changed.connect(_rebuild_channel_bar)
@@ -181,7 +181,7 @@ func _rebuild_channel_bar() -> void:
 		var is_cur := cid == ChannelManager.current_channel_id
 		var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 		var text := "%s%s %s" % ["" if unlocked else "🔒 ", ch.get("number", ""), ch.get("name", "")]
-		var b := UiKit.pill_button(text, is_cur, accent, 38, 15)
+		var b := UiKit.pill_button(text, is_cur, accent, 46, 18)
 		b.pressed.connect(func(): _on_select_channel(ch))
 		_channel_bar.add_child(b)
 	_rebuild_cast_strip()
@@ -201,7 +201,7 @@ func _rebuild_cast_strip() -> void:
 		var label_txt := "● %s" % mname if cam_id != "" else mname
 		if status != "":
 			label_txt += " · " + status
-		var b := UiKit.pill_button(label_txt, active, accent if cam_id != "" else UiKit.TEXT_MUTE, 34, 14)
+		var b := UiKit.pill_button(label_txt, active, accent if cam_id != "" else UiKit.TEXT_MUTE, 42, 16)
 		var m_copy: Dictionary = member
 		b.pressed.connect(func():
 			var target_cam := str(m_copy.get("cam_id", ""))
@@ -225,7 +225,7 @@ func _rebuild_cam_bar() -> void:
 	for cam in ch.get("cameras", []):
 		var cam_id := str(cam.get("id", ""))
 		var is_cur := cam_id == ChannelManager.current_cam_id
-		var b := UiKit.pill_button("%s · %s" % [cam.get("label", ""), cam.get("name", "")], is_cur, accent, 32, 14)
+		var b := UiKit.pill_button("%s · %s" % [cam.get("label", ""), cam.get("name", "")], is_cur, accent, 40, 16)
 		b.pressed.connect(func():
 			Sfx.play("switch")
 			ChannelManager.select_camera(cam_id)
@@ -246,21 +246,21 @@ func _rebuild_subtabs() -> void:
 		var active := _active_tab == tid
 		var b := Button.new()
 		b.text = t[1]
-		b.custom_minimum_size = Vector2(0, 38)
+		b.custom_minimum_size = Vector2(0, 48)
 		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		b.add_theme_font_size_override("font_size", 15)
+		b.add_theme_font_size_override("font_size", 18)
 		if active:
-			var sb := UiKit.elevated_box(Color(accent, 0.22), accent, 10, 10, 6, 1, 6)
-			sb.shadow_color = Color(accent, 0.20)
+			var sb := UiKit.elevated_box(Color(accent, 0.24), accent, 12, 10, 6, 1, 6)
+			sb.shadow_color = Color(accent, 0.22)
 			b.add_theme_stylebox_override("normal", sb)
 			b.add_theme_stylebox_override("hover", sb)
 			b.add_theme_stylebox_override("pressed", sb)
 			b.add_theme_color_override("font_color", Color.WHITE)
 		else:
-			var empty_sb := UiKit.style_box(Color.TRANSPARENT, Color.TRANSPARENT, 10, 10, 6, 0)
+			var empty_sb := UiKit.style_box(Color.TRANSPARENT, Color.TRANSPARENT, 12, 10, 6, 0)
 			b.add_theme_stylebox_override("normal", empty_sb)
-			b.add_theme_stylebox_override("hover", UiKit.style_box(Color(UiKit.CARD_HI, 0.55), Color.TRANSPARENT, 10, 10, 6, 0))
-			b.add_theme_stylebox_override("pressed", UiKit.style_box(Color(UiKit.CARD_HI, 0.8), Color.TRANSPARENT, 10, 10, 6, 0))
+			b.add_theme_stylebox_override("hover", UiKit.style_box(Color(UiKit.CARD_HI, 0.55), Color.TRANSPARENT, 12, 10, 6, 0))
+			b.add_theme_stylebox_override("pressed", UiKit.style_box(Color(UiKit.CARD_HI, 0.8), Color.TRANSPARENT, 12, 10, 6, 0))
 			b.add_theme_color_override("font_color", UiKit.TEXT_DIM)
 		UiKit.attach_press_fx(b, 0.96)
 		b.pressed.connect(func():
@@ -407,7 +407,7 @@ func _rebuild_tab() -> void:
 	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 
 	if _active_tab == "chat":
-		var hint := UiKit.label("AI 가상 시청자 채팅 · 출연진 도감에서 인물 사진과 비밀을 먼저 확인해 보세요.", 14, UiKit.TEXT_MUTE)
+		var hint := UiKit.label("AI 가상 시청자 채팅 · 출연진 도감에서 인물 사진과 비밀을 먼저 확인해 보세요.", 16, UiKit.TEXT_MUTE)
 		_tab_content.add_child(hint)
 		var choice: Dictionary = _active_clip.get("choice", {})
 		if not choice.is_empty():
@@ -424,7 +424,7 @@ func _rebuild_tab() -> void:
 			var status := ChannelManager.episode_status(ep)
 			var card := PanelContainer.new()
 			var card_border := accent if status == "on_air" else UiKit.BORDER
-			card.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.CARD, card_border, 16, 12, 12, 1, 8))
+			card.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.CARD, card_border, 16, 14, 14, 1, 8))
 			var box := VBoxContainer.new()
 			box.add_theme_constant_override("separation", 10)
 			card.add_child(box)
@@ -433,45 +433,45 @@ func _rebuild_tab() -> void:
 			row.add_theme_constant_override("separation", 12)
 			box.add_child(row)
 
-			var thumb := UiKit.thumb_frame(_episode_thumb_path(ep), 112, 66, 10)
+			var thumb := UiKit.thumb_frame(_episode_thumb_path(ep), 124, 72, 10)
 			thumb.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			row.add_child(thumb)
 
 			var info := VBoxContainer.new()
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			info.add_theme_constant_override("separation", 5)
+			info.add_theme_constant_override("separation", 6)
 			row.add_child(info)
 
 			var top := HBoxContainer.new()
 			top.add_theme_constant_override("separation", 6)
 			info.add_child(top)
-			top.add_child(UiKit.mono_label(str(ep.get("start_time", "")), 16, accent))
+			top.add_child(UiKit.mono_label(str(ep.get("start_time", "")), 18, accent))
 			var badge_bg := UiKit.LIVE if status == "on_air" else (UiKit.CARD_HI if status == "past" else Color("1c2638"))
 			var badge_txt := "● ON AIR" if status == "on_air" else ("다시보기" if status == "past" else "방송 예정")
-			top.add_child(UiKit.pill_badge(badge_txt, badge_bg, Color.WHITE, 12))
+			top.add_child(UiKit.pill_badge(badge_txt, badge_bg, Color.WHITE, 14))
 			if not ChannelManager.clue_for_episode(str(ep.get("id", ""))).is_empty():
-				top.add_child(UiKit.pill_badge("단서 해금", UiKit.GOLD, Color("07090d"), 11))
+				top.add_child(UiKit.pill_badge("단서 해금", UiKit.GOLD, Color("07090d"), 13))
 			elif not ep.get("choice", {}).is_empty():
-				top.add_child(UiKit.pill_badge("관찰 선택", Color(accent, 0.22), accent.lightened(0.2), 11))
+				top.add_child(UiKit.pill_badge("관찰 선택", Color(accent, 0.22), accent.lightened(0.2), 13))
 
-			info.add_child(UiKit.label(str(ep.get("title", "")), 19, UiKit.TEXT))
-			box.add_child(UiKit.label(str(ep.get("desc", "")), 15, UiKit.TEXT_DIM))
+			info.add_child(UiKit.label(str(ep.get("title", "")), 21, UiKit.TEXT))
+			box.add_child(UiKit.label(str(ep.get("desc", "")), 17, UiKit.TEXT_DIM))
 
-			var play_btn := UiKit.button("이 장면 시청", 42, accent if status == "on_air" else Color.TRANSPARENT)
+			var play_btn := UiKit.button("이 장면 시청", 50, accent if status == "on_air" else Color.TRANSPARENT)
 			var ep_copy: Dictionary = ep
 			play_btn.pressed.connect(func(): _play_archive_episode(ep_copy))
 			box.add_child(play_btn)
 			_tab_content.add_child(card)
 	elif _active_tab == "cast":
-		var guide := UiKit.label("카드를 눌러 상세 설정 · 관계도 · 사진 갤러리를 확인하세요.", 14, UiKit.TEXT_MUTE)
+		var guide := UiKit.label("카드를 눌러 상세 설정 · 관계도 · 사진 갤러리를 확인하세요.", 16, UiKit.TEXT_MUTE)
 		_tab_content.add_child(guide)
 		for member in ch.get("cast", []):
 			var m_copy: Dictionary = member
 			var cam_id := str(member.get("cam_id", ""))
 			var card := PanelContainer.new()
-			card.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.CARD, accent if cam_id != "" else UiKit.BORDER, 16, 12, 12, 1, 8))
+			card.add_theme_stylebox_override("panel", UiKit.elevated_box(UiKit.CARD, accent if cam_id != "" else UiKit.BORDER, 16, 14, 14, 1, 8))
 			var row := HBoxContainer.new()
-			row.add_theme_constant_override("separation", 12)
+			row.add_theme_constant_override("separation", 14)
 			card.add_child(row)
 
 			# Rounded portrait thumbnail (or fallback avatar circle)
@@ -479,7 +479,7 @@ func _rebuild_tab() -> void:
 			if portrait_path != "" and ResourceLoader.exists(portrait_path):
 				var frame := PanelContainer.new()
 				frame.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
-				frame.custom_minimum_size = Vector2(82, 108)
+				frame.custom_minimum_size = Vector2(88, 116)
 				frame.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 				frame.add_theme_stylebox_override("panel", UiKit.style_box(UiKit.BG, accent if cam_id != "" else UiKit.BORDER, 12, 0, 0, 1))
 				var tex := TextureRect.new()
@@ -490,35 +490,34 @@ func _rebuild_tab() -> void:
 				frame.add_child(tex)
 				row.add_child(frame)
 			else:
-				row.add_child(UiKit.avatar_circle(str(member.get("name", "?")).left(1), accent if cam_id != "" else UiKit.TEXT_MUTE, 60))
+				row.add_child(UiKit.avatar_circle(str(member.get("name", "?")).left(1), accent if cam_id != "" else UiKit.TEXT_MUTE, 64))
 
 			var info := VBoxContainer.new()
 			info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			info.add_theme_constant_override("separation", 5)
+			info.add_theme_constant_override("separation", 6)
 			var mname := str(member.get("name", "?"))
 			var clue_cnt := ChannelManager.clues_for_cast(mname).size()
 
 			var header := HBoxContainer.new()
-			header.add_theme_constant_override("separation", 6)
-			header.add_child(UiKit.label(mname, 20, UiKit.TEXT, false))
-			var role_lbl := UiKit.label(str(member.get("role", "")), 14, UiKit.TEXT_DIM, false)
+			header.add_theme_constant_override("separation", 8)
+			header.add_child(UiKit.label(mname, 22, UiKit.TEXT, false))
+			var role_lbl := UiKit.label(str(member.get("role", "")), 16, UiKit.TEXT_DIM, false)
 			role_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			header.add_child(role_lbl)
 			if clue_cnt > 0:
-				header.add_child(UiKit.pill_badge("단서 %d" % clue_cnt, UiKit.GOLD, Color("07090d"), 11))
+				header.add_child(UiKit.pill_badge("단서 %d" % clue_cnt, UiKit.GOLD, Color("07090d"), 13))
 			info.add_child(header)
 
 			var status_pill := UiKit.pill_badge(
 				"현재: %s · %s" % [member.get("location", "외출"), member.get("status", "")],
 				Color(accent, 0.16) if cam_id != "" else Color(UiKit.GOLD, 0.14),
 				accent.lightened(0.2) if cam_id != "" else UiKit.GOLD,
-				12
+				14
 			)
-			status_pill.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			info.add_child(status_pill)
 
-			info.add_child(UiKit.label(str(member.get("note", "")), 15, UiKit.TEXT_DIM))
-			var open_btn := UiKit.button("프로필 · 갤러리 보기", 38, Color.TRANSPARENT)
+			info.add_child(UiKit.label(str(member.get("note", "")), 17, UiKit.TEXT_DIM))
+			var open_btn := UiKit.button("프로필 · 갤러리 보기", 46, Color.TRANSPARENT)
 			open_btn.pressed.connect(func(): _open_cast_detail(m_copy))
 			info.add_child(open_btn)
 			row.add_child(info)
@@ -532,18 +531,18 @@ func _append_chat_line(user: String, text: String, animate: bool = false) -> voi
 	var accent := Color(str(ch.get("theme_color", "#4fd1e8")))
 	var is_system := (user == "현장 로그")
 	var row := PanelContainer.new()
-	var bg := Color(UiKit.SURFACE, 0.95) if is_system else Color(UiKit.CARD, 0.92)
-	var border := Color(accent, 0.25) if is_system else Color(1, 1, 1, 0.05)
-	row.add_theme_stylebox_override("panel", UiKit.style_box(bg, border, 12, 12, 8, 1))
+	var bg := Color(UiKit.SURFACE, 0.95) if is_system else Color(UiKit.CARD, 0.94)
+	var border := Color(accent, 0.28) if is_system else Color(1, 1, 1, 0.06)
+	row.add_theme_stylebox_override("panel", UiKit.style_box(bg, border, 14, 14, 10, 1))
 	var box := HBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
 	row.add_child(box)
 
-	var u_lbl := UiKit.mono_label(user, 14, UiKit.GOLD if is_system else accent.lightened(0.18))
+	var u_lbl := UiKit.mono_label(user, 16, UiKit.GOLD if is_system else accent.lightened(0.20))
 	u_lbl.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	box.add_child(u_lbl)
 
-	var m_lbl := UiKit.label(text, 16, UiKit.TEXT if not is_system else UiKit.TEXT_DIM)
+	var m_lbl := UiKit.label(text, 19, UiKit.TEXT if not is_system else UiKit.TEXT_DIM)
 	m_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_child(m_lbl)
 
@@ -559,23 +558,24 @@ func _build_choice_card(parent: Control, ep: Dictionary, choice: Dictionary, acc
 	var ep_id := str(ep.get("id", ""))
 	var existing := ChannelManager.clue_for_episode(ep_id)
 	var card := PanelContainer.new()
-	card.add_theme_stylebox_override("panel", UiKit.elevated_box(Color("1c1610"), UiKit.GOLD, 16, 16, 14, 1, 10))
+	card.add_theme_stylebox_override("panel", UiKit.elevated_box(Color("1c1610"), UiKit.GOLD, 18, 18, 16, 1, 12))
 	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 9)
+	box.add_theme_constant_override("separation", 10)
 	card.add_child(box)
 
 	if not existing.is_empty():
 		var head := HBoxContainer.new()
-		head.add_theme_constant_override("separation", 8)
-		var done_badge := UiKit.pill_badge("✓ 단서 해금됨", UiKit.GOLD, Color("07090d"), 12)
-		done_badge.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-		head.add_child(done_badge)
-		var clue_title := UiKit.label(str(existing.get("title", "")), 16, UiKit.GOLD)
-		clue_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		head.add_child(clue_title)
+		head.add_theme_constant_override("separation", 10)
+		var badge := UiKit.pill_badge("✓ 단서 해금됨", UiKit.GOLD, Color("07090d"), 14)
+		head.add_child(badge)
+		var title_lbl := UiKit.label(str(existing.get("title", "")), 20, UiKit.GOLD)
+		title_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		title_lbl.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		head.add_child(title_lbl)
 		box.add_child(head)
-		box.add_child(UiKit.label(str(existing.get("text", "")), 15, UiKit.TEXT))
-		var reopen_btn := UiKit.button("다른 시점도 확인하기", 40, Color.TRANSPARENT)
+
+		box.add_child(UiKit.label(str(existing.get("text", "")), 18, UiKit.TEXT))
+		var reopen_btn := UiKit.button("다른 시점도 확인하기", 52, Color.TRANSPARENT)
 		reopen_btn.pressed.connect(func():
 			for opt in choice.get("options", []):
 				if str(opt.get("clue_id", "")) != str(existing.get("clue_id", "")):
@@ -584,13 +584,11 @@ func _build_choice_card(parent: Control, ep: Dictionary, choice: Dictionary, acc
 		)
 		box.add_child(reopen_btn)
 	else:
-		var badge := UiKit.pill_badge("다음 관찰 선택", UiKit.GOLD, Color("07090d"), 12)
-		badge.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-		box.add_child(badge)
-		box.add_child(UiKit.label(str(choice.get("prompt", "어느 쪽을 더 가까이 관찰할까요?")), 17, UiKit.TEXT))
+		box.add_child(UiKit.pill_badge("다음 관찰 선택", UiKit.GOLD, Color("07090d"), 14))
+		box.add_child(UiKit.label(str(choice.get("prompt", "어느 쪽을 더 가까이 관찰할까요?")), 20, UiKit.TEXT))
 		for opt in choice.get("options", []):
 			var opt_copy: Dictionary = opt
-			var b := UiKit.button("▸ " + str(opt.get("label", "")), 44, accent)
+			var b := UiKit.button("▸ " + str(opt.get("label", "")), 52, accent)
 			b.pressed.connect(func(): _apply_observation_choice(ep, opt_copy))
 			box.add_child(b)
 	parent.add_child(card)
