@@ -83,7 +83,7 @@ func _ready() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	hdr.add_child(title)
-	var close_x := UiKit.pill_button("닫기", false, _accent, 36, 15)
+	var close_x := UiKit.pill_button("닫기", false, _accent, 42, 16)
 	close_x.pressed.connect(_close)
 	hdr.add_child(close_x)
 
@@ -138,13 +138,13 @@ func _ready() -> void:
 			var nav_row := HBoxContainer.new()
 			nav_row.add_theme_constant_override("separation", 8)
 			body.add_child(nav_row)
-			var prev_b := UiKit.button("← 이전 사진", 40)
+			var prev_b := UiKit.button("← 이전 사진", 48)
 			prev_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			prev_b.pressed.connect(func():
 				_idx = (_idx - 1 + _gallery.size()) % _gallery.size()
 				_render_gallery()
 			)
-			var next_b := UiKit.button("다음 사진 →", 40)
+			var next_b := UiKit.button("다음 사진 →", 48)
 			next_b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			next_b.pressed.connect(func():
 				_idx = (_idx + 1) % _gallery.size()
@@ -154,17 +154,18 @@ func _ready() -> void:
 			nav_row.add_child(next_b)
 
 	# Status + Role badges
-	var meta_row := HBoxContainer.new()
-	meta_row.add_theme_constant_override("separation", 8)
+	var meta_row := HFlowContainer.new()
+	meta_row.add_theme_constant_override("h_separation", 8)
+	meta_row.add_theme_constant_override("v_separation", 6)
 	body.add_child(meta_row)
 	var cam_id := str(_member.get("cam_id", ""))
 	meta_row.add_child(UiKit.pill_badge(
 		"● %s · %s" % [_member.get("location", ""), _member.get("status", "")],
 		_accent if cam_id != "" else UiKit.CARD_HI,
 		Color("07090d") if cam_id != "" else UiKit.GOLD,
-		14
+		15
 	))
-	meta_row.add_child(UiKit.pill_badge(str(_member.get("role", "")), UiKit.CARD_HI, UiKit.TEXT, 14))
+	meta_row.add_child(UiKit.pill_badge(str(_member.get("role", "")), UiKit.CARD_HI, UiKit.TEXT, 15))
 
 	# Hashtags
 	var tags: Array = _member.get("tags", [])
@@ -241,14 +242,14 @@ func _ready() -> void:
 
 	# Primary action button
 	if cam_id != "":
-		var watch_b := UiKit.button("%s에서 지금 관찰하기" % str(_member.get("location", "카메라")), 52, _accent)
+		var watch_b := UiKit.button("%s에서 지금 관찰하기" % str(_member.get("location", "카메라")), 56, _accent)
 		watch_b.pressed.connect(func():
 			watch_camera.emit(cam_id)
 			_close()
 		)
 		outer.add_child(watch_b)
 	else:
-		var away_b := UiKit.button("현재 외출 중 (%s)" % str(_member.get("location", "외부")), 50)
+		var away_b := UiKit.button("현재 외출 중 (%s)" % str(_member.get("location", "외부")), 54)
 		away_b.disabled = true
 		outer.add_child(away_b)
 

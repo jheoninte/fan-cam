@@ -64,7 +64,7 @@ func _ready() -> void:
 
 	var ad_channel := str(_context.get("channel_id", ""))
 	if ad_channel != "" and Ads.available():
-		var ad_btn := UiKit.button("광고 보고 이 채널 %d분 무료 시청" % (Store.AD_PASS_SECONDS / 60), 54, UiKit.CYAN)
+		var ad_btn := UiKit.button("광고 보고 이 채널 %d분 무료 시청" % (Store.AD_PASS_SECONDS / 60), 56, UiKit.CYAN)
 		ad_btn.pressed.connect(func():
 			ad_requested.emit(ad_channel)
 			_close()
@@ -92,8 +92,8 @@ func _ready() -> void:
 		row.add_child(info)
 
 		var owned := Store.is_owned(pid)
-		var btn := UiKit.button("이용중" if owned else Store.price_label(p), 46, UiKit.GOLD if (recommended and not owned) else Color.TRANSPARENT)
-		btn.custom_minimum_size.x = 132
+		var btn := UiKit.button("이용중" if owned else Store.price_label(p), 52, UiKit.GOLD if (recommended and not owned) else Color.TRANSPARENT)
+		btn.custom_minimum_size.x = 148
 		btn.disabled = owned
 		btn.pressed.connect(func():
 			Store.buy(pid)
@@ -102,7 +102,7 @@ func _ready() -> void:
 		row.add_child(btn)
 		box.add_child(card)
 
-	var close_btn := UiKit.button("닫기", 48)
+	var close_btn := UiKit.button("닫기", 52)
 	close_btn.pressed.connect(_close)
 	box.add_child(close_btn)
 

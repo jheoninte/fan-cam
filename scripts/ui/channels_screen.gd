@@ -22,8 +22,8 @@ func _ready() -> void:
 	list.add_theme_constant_override("separation", 16)
 	margin.add_child(list)
 
-	list.add_child(UiKit.label("채널 · 편성표", 27, UiKit.TEXT))
-	list.add_child(UiKit.label("실시간으로 이어지는 5개의 심야 관찰 채널", 16, UiKit.TEXT_DIM))
+	list.add_child(UiKit.label("채널 · 편성표", 28, UiKit.TEXT))
+	list.add_child(UiKit.label("실시간으로 이어지는 5개의 심야 관찰 채널", 17, UiKit.TEXT_DIM))
 
 	for ch in ChannelManager.channels:
 		var cid := str(ch.get("id", ""))
@@ -50,7 +50,7 @@ func _ready() -> void:
 
 		# Hero 16:9 banner with scrim + floating badges
 		var hero := Control.new()
-		hero.custom_minimum_size = Vector2(0, 188)
+		hero.custom_minimum_size = Vector2(0, 212)
 		hero.clip_contents = true
 		col.add_child(hero)
 
@@ -77,8 +77,8 @@ func _ready() -> void:
 		hero.add_child(badge_row)
 		badge_row.add_child(UiKit.pill_badge(
 			"● 무료 LIVE" if str(ch.get("access", "")) == "free" else ("● 시청 가능" if unlocked else "🔒 구독 전용"),
-			UiKit.LIVE if unlocked else Color(0.05, 0.07, 0.11, 0.85),
-			Color.WHITE, 12
+			UiKit.LIVE if unlocked else Color(0.05, 0.07, 0.11, 0.88),
+			Color.WHITE, 14
 		))
 
 		var hero_txt := VBoxContainer.new()
@@ -87,11 +87,11 @@ func _ready() -> void:
 		hero_txt.grow_vertical = Control.GROW_DIRECTION_BEGIN
 		hero_txt.add_theme_constant_override("separation", 2)
 		hero.add_child(hero_txt)
-		hero_txt.add_child(UiKit.mono_label("%s  %s" % [ch.get("number", ""), ch.get("name", "")], 22, Color.WHITE))
+		hero_txt.add_child(UiKit.mono_label("%s  %s" % [ch.get("number", ""), ch.get("name", "")], 23, Color.WHITE))
 		var meta_txt := "카메라 %d대 · 출연진 %d명 · 에피소드 %d편" % [ch.get("cameras", []).size(), ch.get("cast", []).size(), sched.size()]
 		if not next_ep.is_empty():
 			meta_txt += " · 다음 %s" % str(next_ep.get("start_time", ""))
-		hero_txt.add_child(UiKit.label(meta_txt, 13, Color(0.86, 0.90, 0.96, 0.88), false))
+		hero_txt.add_child(UiKit.label(meta_txt, 15, Color(0.88, 0.92, 0.97, 0.90), false))
 
 		var body_pad := MarginContainer.new()
 		body_pad.add_theme_constant_override("margin_left", 14)
@@ -103,9 +103,9 @@ func _ready() -> void:
 		var box := VBoxContainer.new()
 		box.add_theme_constant_override("separation", 10)
 		body_pad.add_child(box)
-		box.add_child(UiKit.label(str(ch.get("tagline", "")), 16, UiKit.TEXT_DIM))
+		box.add_child(UiKit.label(str(ch.get("tagline", "")), 17, UiKit.TEXT_DIM))
 
-		var btn := UiKit.button("지금 시청하기" if unlocked else "구독으로 채널 열기", 46, accent if unlocked else Color.TRANSPARENT)
+		var btn := UiKit.button("지금 시청하기" if unlocked else "구독으로 채널 열기", 52, accent if unlocked else Color.TRANSPARENT)
 		btn.pressed.connect(func():
 			if unlocked:
 				ChannelManager.select_channel(cid)
