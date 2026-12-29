@@ -89,7 +89,10 @@ func _rebuild() -> void:
 			var row := HBoxContainer.new()
 			row.add_theme_constant_override("separation", 12)
 			box.add_child(row)
-			row.add_child(UiKit.thumb_frame(str(ep.get("still", "")), 124, 72, 10))
+			var thumb_path := str(ep.get("still", ""))
+			if thumb_path == "" and not ep.get("stills", []).is_empty():
+				thumb_path = str(ep["stills"][0].get("path", ""))
+			row.add_child(UiKit.thumb_frame(thumb_path, 124, 72, 10))
 			var tcol := VBoxContainer.new()
 			tcol.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			tcol.add_theme_constant_override("separation", 4)
@@ -125,7 +128,7 @@ func _build_clue_board() -> void:
 	var hdr := HBoxContainer.new()
 	hdr.add_theme_constant_override("separation", 8)
 	box.add_child(hdr)
-	hdr.add_child(UiKit.label("비밀 단서 연결 보드", 20, UiKit.TEXT))
+	hdr.add_child(UiKit.label("비밀 단서 연결 보드", 20, UiKit.TEXT, false))
 	var sp := Control.new()
 	sp.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	hdr.add_child(sp)

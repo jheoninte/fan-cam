@@ -5,7 +5,7 @@ extends Control
 signal finished
 
 const TOTAL_STEPS := 3
-const TEASER_STILL := "res://assets/stills/ch01/ep03_bouquet.jpg"
+const TEASER_STILL := "res://assets/stills/ch01/ep03_yui_bouquet.jpg"
 
 var _step := 0
 var _body_slot: Control
@@ -153,6 +153,9 @@ func _render_step(animate: bool) -> void:
 	page.alignment = BoxContainer.ALIGNMENT_CENTER
 	page.add_theme_constant_override("separation", 18)
 	_body_slot.add_child(page)
+	# Wrapped labels report a huge height until they get a width, and a plain
+	# Control never shrinks the page back, which pushed the text off screen.
+	page.minimum_size_changed.connect(func(): page.set_deferred("size", _body_slot.size))
 
 	match _step:
 		0:

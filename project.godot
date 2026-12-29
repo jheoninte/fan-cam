@@ -17,7 +17,7 @@ general/ios/app_id="ca-app-pub-6762072012517736~5246740474"
 
 config/name="PARALLEL TV"
 config/description="AI-generated fictional observation drama channels"
-config/version="0.1.0"
+config/version="1.0"
 run/main_scene="res://scenes/main.tscn"
 config/features=PackedStringArray("4.7", "Mobile")
 boot_splash/bg_color=Color(0.0392157, 0.0509804, 0.0588235, 1)
